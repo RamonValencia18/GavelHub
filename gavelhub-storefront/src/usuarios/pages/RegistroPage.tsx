@@ -190,6 +190,7 @@ export const RegistroPage: React.FC = () => {
                                     <input
                                         id="reg-nombre"
                                         type="text"
+                                        autoComplete="name"
                                         className="auth-input-box__input"
                                         placeholder="Nombre y apellidos como en tu identificación oficial"
                                         value={nombre}
@@ -227,6 +228,9 @@ export const RegistroPage: React.FC = () => {
                                     <input
                                         id="reg-correo"
                                         type="email"
+                                        autoComplete="email"
+                                        autoCapitalize="none"
+                                        spellCheck={false}
                                         className="auth-input-box__input"
                                         placeholder="carlos.mendoza@arte.mx"
                                         value={correo}
@@ -267,6 +271,7 @@ export const RegistroPage: React.FC = () => {
                                     <input
                                         id="reg-contrasena"
                                         type={mostrarContrasena ? 'text' : 'password'}
+                                        autoComplete="new-password"
                                         className="auth-input-box__input"
                                         placeholder="••••••••••••••"
                                         value={contrasena}
@@ -280,6 +285,7 @@ export const RegistroPage: React.FC = () => {
                                     <button
                                         type="button"
                                         className="auth-input-box__action"
+                                        aria-label={mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                                         onClick={() => setMostrarContrasena(!mostrarContrasena)}
                                     >
                                         {mostrarContrasena ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -344,6 +350,7 @@ export const RegistroPage: React.FC = () => {
                                     <input
                                         id="reg-confirmar"
                                         type={mostrarContrasena ? 'text' : 'password'}
+                                        autoComplete="new-password"
                                         className="auth-input-box__input"
                                         placeholder="••••••••••••••"
                                         value={confirmarContrasena}

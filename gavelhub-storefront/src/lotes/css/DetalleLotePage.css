@@ -1,164 +1,200 @@
-/* Layout y Contenedor Principal de la Página de Detalle */
 .lote-detalle-page {
-  max-width: 1200px;
+  width: min(100%, var(--content-width));
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 3rem 1.5rem;
+  padding: 1.5rem 28px 4rem;
 }
 
-/* Migas de Pan / Breadcrumbs */
 .breadcrumbs {
+  min-height: 42px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted, #65676e);
-  margin-bottom: 1.5rem;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
 }
 
 .breadcrumbs__link {
-  color: var(--color-text-muted, #65676e);
+  color: #757d86;
+  font-weight: 600;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 150ms ease;
 }
 
 .breadcrumbs__link:hover {
-  color: var(--color-primary, #000922);
+  color: var(--color-secondary);
 }
 
 .breadcrumbs__separator {
-  color: var(--color-border, #e5e2da);
-  font-size: 0.9rem;
+  color: #c1b9a9;
 }
 
 .breadcrumbs__current {
-  color: var(--color-primary, #000922);
-  font-weight: 600;
+  color: var(--color-primary);
+  font-weight: 700;
 }
 
-/* Disposición Asimétrica en 2 Columnas (65% / 35%) */
 .lote-detalle-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
   align-items: start;
+  gap: 1.35rem;
 }
 
-@media (min-width: 992px) {
-  .lote-detalle-grid {
-    grid-template-columns: 1.8fr 1fr; /* Columna izquierda ~65%, Columna derecha ~35% */
-  }
-}
-
-/* Columna Izquierda: Galería, Información e Historial */
 .lote-detalle-left {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  min-width: 0;
+  gap: 1.25rem;
 }
 
-/* Panel de Información Editorial del Lote */
 .lote-info-panel {
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #e5e2da);
-  border-radius: 14px;
-  padding: 1.75rem;
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 9, 34, 0.05));
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid rgba(28, 42, 61, 0.09);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .lote-info-panel__category {
-  display: inline-block;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  padding: 0.32rem 0.65rem;
+  border: 1px solid #e8dcc4;
+  border-radius: 999px;
+  background: #faf6ed;
+  color: #86652f;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted, #65676e);
-  font-weight: 600;
-  margin-bottom: 0.35rem;
 }
 
 .lote-info-panel__title {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.85rem;
+  margin: 0 0 1.5rem;
+  color: var(--color-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3.5vw, 2.45rem);
   font-weight: 700;
-  color: var(--color-primary, #000922);
-  margin: 0 0 1.5rem 0;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
 }
 
 .lote-info-panel__specs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
 }
 
 .spec-card {
-  background: var(--color-surface-subtle, #f6f3eb);
-  border: 1px solid var(--color-border-subtle, #f1eee6);
-  padding: 0.85rem 1.1rem;
-  border-radius: 8px;
+  min-height: 88px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 13px;
+  background: #f8f7f2;
 }
 
 .spec-card__label {
-  font-size: 0.7rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-text-muted, #65676e);
-  margin-bottom: 0.25rem;
 }
 
 .spec-card__value {
-  font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-primary, #000922);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 1.12rem;
+  font-weight: 800;
 }
 
-/* Columna Derecha: Contenedor de la Consola Pegajosa */
 .lote-detalle-right {
   position: relative;
+  min-width: 0;
 }
 
-/* Estados de UI para la Página (Cargando, Vacío, Error) */
 .lote-state {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 300px;
+  margin-top: 1.25rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   text-align: center;
-  padding: 4rem 2rem;
-  background: var(--color-surface-subtle, #f6f3eb);
-  border: 1px solid var(--color-border, #e5e2da);
-  border-radius: 14px;
-  margin-top: 1rem;
 }
 
 .lote-state__icon {
-  font-size: 2.5rem;
-  display: block;
-  margin-bottom: 0.75rem;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.45rem;
+  border: 1px solid #e8ddc7;
+  border-radius: 50%;
+  background: #f8f2e6;
+  color: var(--color-secondary);
+}
+
+.lote-state h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+}
+
+.lote-state p {
+  max-width: 480px;
+  margin: 0 0 0.6rem;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.lote-state--loading {
+  color: var(--color-text-muted);
 }
 
 .lote-state--error {
-  background: #ffdad6;
-  border-color: #ba1a1a;
-  color: #93000a;
+  border-color: #efcfca;
+  background: #fff9f8;
 }
 
-.lote-state--error h3 {
-  margin: 0 0 0.5rem 0;
+.lote-state--error .lote-state__icon {
+  border-color: #efcfca;
+  background: #fff0ed;
+  color: var(--color-danger);
 }
 
 .lote-state__action {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   padding: 0 1rem;
-  border-radius: 8px;
-  background: var(--color-primary, #000922);
+  border-radius: 10px;
+  background: var(--color-primary);
   color: #fff;
+  font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.lote-state__action:hover {
+  transform: translateY(-1px);
+  background: var(--color-primary-hover);
 }
 
 .lote-confirmacion-banner {
@@ -166,67 +202,105 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 20px;
-  padding: 14px 18px;
-  border: 1px solid #91d5ff;
-  border-radius: 6px;
-  background: #e6f7ff;
-  color: #0050b3;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #c7dfd0;
+  border-radius: 14px;
+  background: #f0f8f2;
+  color: #256343;
+  box-shadow: var(--shadow-sm);
 }
 
 .lote-confirmacion-banner__copy {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .lote-confirmacion-banner__copy strong {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .lote-confirmacion-banner__copy span {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .lote-confirmacion-banner__close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
 
+.lote-confirmacion-banner__close:hover {
+  border-color: rgba(37, 99, 67, 0.16);
+  background: rgba(37, 99, 67, 0.07);
+}
+
+@media (max-width: 960px) {
+  .lote-detalle-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.8fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .lote-detalle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lote-detalle-right {
+    order: -1;
+  }
+}
+
 @media (max-width: 640px) {
   .lote-detalle-page {
-    padding: 1rem 1rem 2rem;
+    padding: 1rem 16px 2.5rem;
   }
 
   .breadcrumbs {
     flex-wrap: wrap;
-    font-size: 0.78rem;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.74rem;
   }
 
   .lote-info-panel {
     padding: 1.25rem;
+    border-radius: 16px;
   }
 
   .lote-info-panel__title {
-    font-size: 1.5rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .lote-info-panel__specs {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+
+  .spec-card {
+    min-height: 78px;
+    padding: 0.8rem;
+  }
+
+  .spec-card__value {
+    font-size: 0.94rem;
   }
 
   .lote-confirmacion-banner {
-    align-items: flex-start;
-    padding: 12px;
+    padding: 0.85rem;
   }
 }
 
-@media (max-width: 420px) {
-  .lote-state {
-    padding: 2.5rem 1rem;
-  }
-
+@media (max-width: 380px) {
   .lote-info-panel__specs {
     grid-template-columns: 1fr;
   }

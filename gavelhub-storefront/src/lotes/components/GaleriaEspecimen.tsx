@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Images } from 'lucide-react';
 import type { LoteMedia } from '../types/lote';
 import './GaleriaEspecimen.css';
 
@@ -31,8 +31,12 @@ export const GaleriaEspecimen: React.FC<GaleriaEspecimenProps> = ({
         )}
 
         <div className="specimen-gallery__macro-badge">
-          <span className="specimen-gallery__macro-icon"><Search size={16} /></span>
-          <span>Vista macro 1:1 • Alta resolución</span>
+          <span className="specimen-gallery__macro-icon"><Images size={16} /></span>
+          <span>
+            {mediaList.length > 0
+              ? `Imagen ${indiceSeleccionado + 1} de ${mediaList.length}`
+              : 'Sin imágenes del lote'}
+          </span>
         </div>
 
       </div>

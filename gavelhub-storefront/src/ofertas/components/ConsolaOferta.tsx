@@ -103,19 +103,35 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
     }
   };
 
-  const estaCerrado = estado === 'CERRADO' || estado === 'RETIRADO';
   const mensajeErrorMostrar = errorLocal || errorMensaje;
   const tiempo = calcularTiempoRestante(lote.fechaHoraCierre, ahora);
-  const tiempoVisible = tiempo.finalizado
-    ? 'Subasta finalizada'
-    : `${tiempo.dias > 0 ? `${tiempo.dias}d ` : ''}${String(tiempo.horas).padStart(2, '0')}h ${String(tiempo.minutos).padStart(2, '0')}m ${String(tiempo.segundos).padStart(2, '0')}s`;
+  const subastaAbierta = estado === 'ABIERTO';
+  const subastaFinalizada = estado === 'CERRADO' || estado === 'RETIRADO' || tiempo.finalizado;
+  const noAceptaOfertas = !subastaAbierta || subastaFinalizada;
+  const tiempoVisible = estado === 'PUBLICADO'
+    ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' }).format(
+        new Date(lote.fechaHoraApertura),
+      )
+    : estado === 'RETIRADO'
+      ? 'Lote retirado'
+      : subastaFinalizada
+        ? 'Subasta finalizada'
+        : `${tiempo.dias > 0 ? `${tiempo.dias}d ` : ''}${String(tiempo.horas).padStart(2, '0')}h ${String(tiempo.minutos).padStart(2, '0')}m ${String(tiempo.segundos).padStart(2, '0')}s`;
 
   return (
     <div className="bidding-console">
       <div className="bidding-console__header">
-        <div className="bidding-console__status-tag">
+        <div className={`bidding-console__status-tag ${noAceptaOfertas ? 'bidding-console__status-tag--closed' : 'bidding-console__status-tag--active'}`}>
           <span className="pulse-dot"></span>
-          <span>{estaCerrado ? 'Subasta Finalizada' : 'Subasta en curso'}</span>
+          <span>
+            {estado === 'PUBLICADO'
+              ? 'Próximamente'
+              : estado === 'RETIRADO'
+                ? 'Lote retirado'
+                : noAceptaOfertas
+                  ? 'Subasta finalizada'
+                  : 'Subasta abierta'}
+          </span>
         </div>
       </div>
 
@@ -132,9 +148,15 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
       </div>
 
       <div className="bidding-console__timer" aria-live="polite">
-        <span>Cierre restante</span>
+        <span>{estado === 'PUBLICADO' ? 'Fecha de apertura' : noAceptaOfertas ? 'Estado' : 'Cierre restante'}</span>
         <strong>{tiempoVisible}</strong>
       </div>
+
+      {!subastaAbierta && estado === 'PUBLICADO' && (
+        <p className="bidding-console__notice">
+          Este lote aún no abre. Podrás ofertar cuando comience la subasta.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="bidding-console__form">
         <div className="bidding-console__input-group">
@@ -146,7 +168,7 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
               type="button"
               className="bid-stepper__btn"
               onClick={handleDecrementar}
-              disabled={estaCerrado || montoInput <= minimoRequerido || enviando}
+              disabled={noAceptaOfertas || montoInput <= minimoRequerido || enviando}
             >
               −
             </button>
@@ -162,13 +184,13 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
                 setErrorLocal(null);
                 setExitoMensaje(null);
               }}
-              disabled={estaCerrado || enviando}
+              disabled={noAceptaOfertas || enviando}
             />
             <button
               type="button"
               className="bid-stepper__btn"
               onClick={handleIncrementar}
-              disabled={estaCerrado || enviando}
+              disabled={noAceptaOfertas || enviando}
             >
               +
             </button>
@@ -203,7 +225,7 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
         <button
           type="submit"
           className="btn-submit-bid"
-          disabled={estaCerrado || enviando}
+          disabled={noAceptaOfertas || enviando}
         >
           <Gavel size={16} /> {enviando ? 'Enviando oferta...' : `Ofertar ${formatearMoneda(montoInput)}`}
         </button>

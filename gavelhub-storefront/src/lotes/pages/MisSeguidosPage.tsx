@@ -36,6 +36,7 @@ export const MisSeguidosPage: React.FC = () => {
   return (
     <div className="explorar-lotes-container">
       <header className="catalog-header">
+        <span className="catalog-header__eyebrow">Colección personal</span>
         <h1 className="catalog-header__title">Mis lotes seguidos</h1>
         <p className="catalog-header__subtitle">
           Tus lotes guardados en este dispositivo, disponibles incluso sin consultar el servicio.

@@ -147,6 +147,29 @@ async function main() {
     },
   });
 
+  const lotePrueba = await prisma.lote.create({
+    data: {
+      id: '110e8400-e29b-41d4-a716-446655440110',
+      descripcion: 'Lote de prueba: moneda conmemorativa de plata',
+      estado: EstadoLote.ABIERTO,
+      precioSalida: 1000,
+      incrementoMinimo: 100,
+      precioReserva: 1500,
+      fechaHoraApertura: fechaApertura,
+      fechaHoraCierre: new Date(Date.now() + 1000 * 60 * 60 * 24),
+      usuarioId: admin.id,
+      mediaList: {
+        create: [
+          {
+            url: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1200&q=85',
+            descripcion: 'Moneda de prueba',
+          },
+        ],
+      },
+    },
+  });
+  console.log(`Subasta de prueba lista (${lotePrueba.id})`);
+
   const lote107 = await prisma.lote.create({
     data: {
       id: '107e8400-e29b-41d4-a716-446655440107',

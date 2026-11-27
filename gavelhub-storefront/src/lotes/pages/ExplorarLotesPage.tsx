@@ -98,6 +98,7 @@ export const ExplorarLotesPage: React.FC = () => {
   return (
     <div className="explorar-lotes-container">
       <header className="catalog-header">
+        <span className="catalog-header__eyebrow">GavelHub · Casa de subastas</span>
         <h1 className="catalog-header__title">Explorar lotes</h1>
         <p className="catalog-header__subtitle">
           Lotes curados con registro formal de ofertas en tiempo real.
@@ -173,7 +174,14 @@ export const ExplorarLotesPage: React.FC = () => {
 
       {/* CASO 4: ÉXITO (LISTA CON DATOS) */}
       {!cargando && !error && lotesFiltrados.length > 0 && (
-        <div className="lot-grid">
+        <>
+          <div className="catalog-results-bar" aria-live="polite">
+            <span>Selección disponible</span>
+            <span className="catalog-results-bar__count">
+              {lotesFiltrados.length} {lotesFiltrados.length === 1 ? 'lote' : 'lotes'}
+            </span>
+          </div>
+          <div className="lot-grid">
           {lotesFiltrados.map((lote) => (
             <LoteCard
               key={lote.id}
@@ -183,7 +191,8 @@ export const ExplorarLotesPage: React.FC = () => {
               onToggleFavorito={handleToggleFavorito}
             />
           ))}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

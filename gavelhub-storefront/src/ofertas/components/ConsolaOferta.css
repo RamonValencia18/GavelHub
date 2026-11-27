@@ -286,3 +286,161 @@
   color: var(--color-primary, #000922);
   margin-bottom: 0.2rem;
 }
+
+.bidding-console {
+  top: 96px;
+  padding: 1.35rem;
+  border-color: rgba(28, 42, 61, 0.1);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: 0 16px 36px rgba(19, 34, 56, 0.1);
+}
+
+.bidding-console__status-tag {
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+
+.bidding-console__status-tag--active {
+  border-color: #c6dfce;
+  background: #f0f8f2;
+  color: #286445;
+}
+
+.bidding-console__status-tag--active .pulse-dot {
+  background: #3d9361;
+  box-shadow: 0 0 0 4px rgba(61, 147, 97, 0.12);
+}
+
+.bidding-console__status-tag--closed {
+  border-color: #e5e0d5;
+  background: #f5f3ee;
+  color: #626b76;
+}
+
+.bidding-console__status-tag--closed .pulse-dot {
+  background: #8d9297;
+}
+
+.bidding-console__current-price {
+  margin-bottom: 0.8rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  background: linear-gradient(140deg, #15263e, #213651);
+}
+
+.bidding-console__current-price .bidding-console__label {
+  color: #c7d0db;
+}
+
+.bidding-console__amount {
+  color: #f3dba9;
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  letter-spacing: -0.04em;
+}
+
+.bidding-console__min-required {
+  margin-bottom: 0.8rem;
+  padding: 0.2rem 0.15rem 0.65rem;
+  border-bottom: 1px solid var(--color-border-subtle, #eeeae1);
+  color: var(--color-text-muted, #6b7280);
+  font-size: 0.8rem;
+}
+
+.bidding-console__min-required strong {
+  color: var(--color-primary, #132238);
+  font-family: var(--font-mono, monospace);
+}
+
+.bidding-console__timer {
+  min-height: 48px;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #eadfc9;
+  border-radius: 11px;
+  background: #fbf7ef;
+  color: #76623e;
+  font-size: 0.75rem;
+}
+
+.bidding-console__timer strong {
+  color: #3c3425;
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.bidding-console__notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.85rem;
+  border-left: 3px solid var(--color-secondary, #b98b3d);
+  border-radius: 0 9px 9px 0;
+  background: #faf6ed;
+  color: #69552e;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.bid-stepper {
+  border-radius: 11px;
+  box-shadow: inset 0 1px 2px rgba(19, 34, 56, 0.03);
+}
+
+.bid-stepper__btn {
+  width: 46px;
+  height: 46px;
+  background: #f3f1eb;
+  color: var(--color-primary, #132238);
+}
+
+.bid-stepper__input {
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.btn-submit-bid {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+  border-radius: 11px;
+  box-shadow: 0 6px 14px rgba(19, 34, 56, 0.14);
+}
+
+.bidding-console__alert-error,
+.bidding-console__alert-success {
+  border-radius: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .bidding-console {
+    position: static;
+    padding: 1.15rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .bidding-console {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .bidding-console__timer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .bidding-console__timer strong {
+    text-align: left;
+  }
+}

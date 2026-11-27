@@ -8,8 +8,10 @@ export const AppHeader: React.FC = () => {
   const { usuario, estaAutenticado, logout } = useAuth();
   const location = useLocation();
 
-  // Helper para verificar la pestaña activa
-  const esRutaActiva = (ruta: string) => location.pathname === ruta;
+  const esRutaActiva = (ruta: string) =>
+    ruta === '/lotes'
+      ? location.pathname === ruta || location.pathname.startsWith('/lotes/')
+      : location.pathname === ruta;
 
   // Formato dinámico del distintivo del usuario
   const obtenerEtiquetaUsuario = () => {
@@ -27,22 +29,25 @@ export const AppHeader: React.FC = () => {
           <span className="app-header__title">GavelHub</span>
         </Link>
         
-        <nav className="app-header__nav">
+        <nav className="app-header__nav" aria-label="Navegación principal">
           <Link 
             to="/lotes" 
-            className={`app-header__link ${esRutaActiva('/lotes') || esRutaActiva('/') ? 'app-header__link--active' : ''}`}
+            className={`app-header__link ${esRutaActiva('/lotes') ? 'app-header__link--active' : ''}`}
+            aria-current={esRutaActiva('/lotes') ? 'page' : undefined}
           >
             Explorar
           </Link>
           <Link 
             to="/seguimiento" 
             className={`app-header__link ${esRutaActiva('/seguimiento') ? 'app-header__link--active' : ''}`}
+            aria-current={esRutaActiva('/seguimiento') ? 'page' : undefined}
           >
             Mis seguidos
           </Link>
           <Link 
             to="/ganados" 
             className={`app-header__link ${esRutaActiva('/ganados') ? 'app-header__link--active' : ''}`}
+            aria-current={esRutaActiva('/ganados') ? 'page' : undefined}
           >
             Mis ganados
           </Link>

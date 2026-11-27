@@ -15,6 +15,7 @@ export const MisGanadosPage: React.FC = () => {
   return (
     <div className="explorar-lotes-container">
       <header className="catalog-header">
+        <span className="catalog-header__eyebrow">Tu historial de adjudicaciones</span>
         <h1 className="catalog-header__title">Mis lotes ganados</h1>
         <p className="catalog-header__subtitle">
           Las subastas que se adjudicaron a tu cuenta y el estado de su pago.

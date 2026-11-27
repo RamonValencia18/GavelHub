@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock3, Star } from 'lucide-react';
+import { ArrowUpRight, Clock3, Star } from 'lucide-react';
 import type { Lote } from '../types/lote';
 import type { VentaConDetalle } from '../../ventas/types/venta';
 import { getEstadoPagoLabel, getEstadoPagoMensaje } from '../../common/utils/ventaUtils';
@@ -65,6 +65,8 @@ export const LoteCard: React.FC<LoteCardProps> = ({
             src={imagenPrincipal}
             alt={descripcion}
             className="lot-card__image"
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="lot-card__image-placeholder">Sin imagen</div>
@@ -87,6 +89,7 @@ export const LoteCard: React.FC<LoteCardProps> = ({
       </div>
 
       <div className="lot-card__body">
+        {lote.categoria && <span className="lot-card__category">{lote.categoria}</span>}
         <h3 className="lot-card__title">{descripcion}</h3>
 
         <div className="lot-card__pricing">
@@ -94,7 +97,7 @@ export const LoteCard: React.FC<LoteCardProps> = ({
             <span className="lot-card__price-label">
               {ventaAdjudicada || estado === 'CERRADO' ? 'Monto final' : 'Oferta actual'}
             </span>
-            <span className="lot-card__price-amount">
+            <span className={`lot-card__price-amount ${montoVigente === undefined ? 'lot-card__price-amount--unknown' : ''}`}>
               {montoVigente === undefined
                 ? 'No informado por el servicio'
                 : formatCurrency(montoVigente)}
@@ -134,6 +137,7 @@ export const LoteCard: React.FC<LoteCardProps> = ({
           onClick={() => onVerDetalle(id)}
         >
           Ver lote
+          <ArrowUpRight size={16} aria-hidden="true" />
         </button>
       </div>
     </article>
