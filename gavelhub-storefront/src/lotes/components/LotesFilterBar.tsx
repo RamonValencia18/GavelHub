@@ -36,7 +36,16 @@ export const LotesFilterBar: React.FC<LotesFilterBarProps> = ({
           onChange={(e) => onBusquedaChange(e.target.value)}
         />
 
-        
+        <select
+          className="catalog-filters__select"
+          aria-label="Ordenar lotes"
+          value={orden}
+          onChange={(e) => onOrdenChange(e.target.value)}
+        >
+          <option value="proximo">Cierre más próximo</option>
+          <option value="precio-menor">Precio: menor a mayor</option>
+          <option value="precio-mayor">Precio: mayor a menor</option>
+        </select>
       </div>
 
       <div className="catalog-filters__chips">

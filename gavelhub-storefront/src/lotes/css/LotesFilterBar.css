@@ -82,3 +82,26 @@
   border-color: var(--color-primary);
   font-weight: 600;
 }
+
+@media (max-width: 640px) {
+  .catalog-filters {
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+  }
+
+  .catalog-filters__search-row {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .catalog-filters__input,
+  .catalog-filters__select {
+    width: 100%;
+  }
+
+  .chip {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.78rem;
+  }
+}

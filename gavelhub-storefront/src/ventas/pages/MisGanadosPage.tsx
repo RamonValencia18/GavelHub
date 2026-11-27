@@ -4,6 +4,7 @@ import { AlertTriangle, RefreshCw, Trophy } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useMisVentas } from '../hooks/useMisVentas';
 import { VentaCard } from '../components/VentaCard';
+import { LoteCard } from '../../lotes/components/LoteCard';
 import '../../lotes/css/ExplorarLotesPage.css';
 
 export const MisGanadosPage: React.FC = () => {
@@ -24,6 +25,8 @@ export const MisGanadosPage: React.FC = () => {
       {!estaAutenticado && (
         <div className="catalog-state catalog-state--empty">
           <h3>Inicia sesión para consultar tus adjudicaciones</h3>
+          <p>Las compras adjudicadas están asociadas a tu cuenta y no se muestran públicamente.</p>
+          <Link to="/login" className="btn-retry">Iniciar sesión</Link>
         </div>
       )}
 
@@ -68,7 +71,16 @@ export const MisGanadosPage: React.FC = () => {
       {estaAutenticado && !cargando && !error && ventas.length > 0 && (
         <div className="venta-grid">
           {ventas.map((venta) => (
-            <VentaCard key={venta.id} venta={venta} onVerLote={(id) => navigate(`/lotes/${id}`)} />
+            venta.lote ? (
+              <LoteCard
+                key={venta.id}
+                lote={venta.lote}
+                ventaAdjudicada={venta}
+                onVerDetalle={(id) => navigate(`/lotes/${id}`)}
+              />
+            ) : (
+              <VentaCard key={venta.id} venta={venta} onVerLote={(id) => navigate(`/lotes/${id}`)} />
+            )
           ))}
         </div>
       )}

@@ -177,20 +177,8 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
 
         {/* Despliegue de Alerta de Éxito */}
         {exitoMensaje && (
-          <div 
-            className="bidding-console__alert-success" 
-            role="status"
-            style={{
-              padding: '10px 12px',
-              backgroundColor: '#f6ffed',
-              border: '1px solid #b7eb8f',
-              borderRadius: '4px',
-              color: '#389e0d',
-              fontSize: '0.85rem',
-              marginTop: '10px'
-            }}
-          >
-            <p style={{ margin: 0 }}><strong>Confirmación:</strong> {exitoMensaje}</p>
+          <div className="bidding-console__alert-success" role="status">
+            <p><strong>Confirmación:</strong> {exitoMensaje}</p>
           </div>
         )}
 
@@ -205,10 +193,7 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
               </span>
             </p>
             {!estaAutenticado && (
-              <Link
-                to="/login"
-                style={{ display: 'inline-block', marginTop: '8px', fontWeight: 700 }}
-              >
+              <Link to="/login" className="bidding-console__login-link">
                 Iniciar sesión para ofertar
               </Link>
             )}
@@ -219,7 +204,6 @@ export const ConsolaOferta: React.FC<ConsolaOfertaProps> = ({
           type="submit"
           className="btn-submit-bid"
           disabled={estaCerrado || enviando}
-          style={{ marginTop: '12px' }}
         >
           <Gavel size={16} /> {enviando ? 'Enviando oferta...' : `Ofertar ${formatearMoneda(montoInput)}`}
         </button>

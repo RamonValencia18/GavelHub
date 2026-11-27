@@ -222,6 +222,11 @@
     cursor: pointer;
 }
 
+.auth-field-error-box--notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+}
+
 .auth-field-error-box {
     margin-top: 0.5rem;
     background: #fef2f2;

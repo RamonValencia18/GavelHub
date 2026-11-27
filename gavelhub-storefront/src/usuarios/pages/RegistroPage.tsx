@@ -161,7 +161,7 @@ export const RegistroPage: React.FC = () => {
                             Completa tus datos para habilitar tu paleta digital de postor.
                         </p>
                         {errorServidor && (
-                            <div className="auth-field-error-box" style={{ marginBottom: '16px', padding: '12px' }}>
+                            <div className="auth-field-error-box auth-field-error-box--notice">
                                 <AlertTriangle size={14} />
                                 <span>{errorServidor}</span>
                             </div>

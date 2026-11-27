@@ -25,7 +25,7 @@
 
 .lot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.75rem;
 }
 
@@ -138,9 +138,67 @@
   cursor: not-allowed;
 }
 
+.btn-retry,
+.catalog-secondary-action {
+  text-decoration: none;
+}
+
+.catalog-results-note {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.catalog-secondary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .explorar-lotes-container {
+    padding: 2rem 1.25rem;
+  }
+
+  .catalog-header__title {
+    font-size: 2rem;
+  }
+}
+
 @media (max-width: 600px) {
   .catalog-state--error {
     flex-direction: column;
     text-align: center;
+  }
+
+  .explorar-lotes-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .catalog-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .catalog-header__title {
+    font-size: 1.75rem;
+  }
+
+  .catalog-state {
+    min-height: 220px;
+    padding: 2rem 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .catalog-header__title {
+    font-size: 1.55rem;
+  }
+
+  .btn-retry {
+    width: 100%;
+    justify-content: center;
   }
 }

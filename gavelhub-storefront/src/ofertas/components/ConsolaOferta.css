@@ -193,6 +193,26 @@
   outline: none;
   padding: 0.5rem;
 }
+.bidding-console__alert-success {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #b7eb8f;
+  border-radius: 4px;
+  background: #f6ffed;
+  color: #237804;
+  font-size: 0.85rem;
+}
+
+.bidding-console__alert-success p {
+  margin: 0;
+}
+
+.bidding-console__login-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 700;
+}
+
 .bidding-console__alert-error {
   background: #fef2f2;
   border: 1px solid #fecaca;

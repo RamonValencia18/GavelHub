@@ -149,6 +149,43 @@
   font-family: var(--font-mono);
 }
 
+.lot-card__sale-details {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+  background: var(--color-surface-subtle);
+}
+
+.lot-card__sale-details > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lot-card__sale-details dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.lot-card__sale-details dd {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.lot-card__sale-details p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .lot-card__timer {
   background: var(--color-surface-subtle);
   border: 1px solid var(--color-border-subtle);
@@ -187,4 +224,38 @@
 
 .lot-card__action-btn:active {
   transform: scale(0.99);
+}
+
+@media (max-width: 600px) {
+  .lot-card__media {
+    height: 180px;
+  }
+
+  .lot-card__body {
+    padding: 1rem;
+  }
+
+  .lot-card__pricing {
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .lot-card__price-amount {
+    font-size: 1.05rem;
+  }
+
+  .lot-card__sale-details > div {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .lot-card__sale-details > div {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .lot-card__sale-details dd {
+    text-align: left;
+  }
 }

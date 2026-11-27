@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
+import '../css/ProtectedRoute.css';
 
 interface ProtectedRouteProps {
     children: React.ReactNode;
@@ -12,7 +13,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
     if (cargandoSesion) {
         return (
-            <div style={{ textAlign: 'center', padding: '4rem' }}>
+            <div className="protected-route-loading">
                 <p>Verificando sesión de participante...</p>
             </div>
         );

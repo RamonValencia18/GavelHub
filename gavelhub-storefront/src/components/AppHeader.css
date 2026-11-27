@@ -72,7 +72,16 @@
   align-items: center;
 }
 
+.app-header__user-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .app-header__user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--color-primary);
   font-size: 12px;
   font-weight: 700;
@@ -127,5 +136,28 @@
 
   .app-header__user {
     min-width: 0;
+  }
+
+  .app-header__container {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header__nav {
+    gap: 12px;
+  }
+
+  .app-header__link {
+    font-size: 11px;
+  }
+
+  .app-header__user-badge {
+    display: none;
+  }
+
+  .app-header__logout-btn {
+    height: 32px;
+    padding: 0 7px;
   }
 }

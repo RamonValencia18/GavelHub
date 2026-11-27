@@ -33,9 +33,13 @@ export const useRealizarOferta = () => {
       // 2. Invocación exacta al endpoint POST /lotes/:loteId/ofertas
       await ofertasService.realizarOferta(loteId, cantidad);
       return true;
-    } catch (err: any) {
-      // Captura el mensaje devuelto por el ConflictException (409) de NestJS
-      setErrorMensaje(err.message);
+    } catch (err: unknown) {
+      // Captura el mensaje de negocio preparado por ofertasService.
+      setErrorMensaje(
+        err instanceof Error
+          ? err.message
+          : 'No pudimos registrar la oferta. Inténtalo nuevamente.',
+      );
       return false;
     } finally {
       setEnviando(false);

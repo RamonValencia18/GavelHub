@@ -8,7 +8,48 @@
 }
 
 .bid-history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.bid-history__refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.bid-history__refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bid-history__refresh-icon {
+  display: inline-flex;
+}
+
+.bid-history__refresh-icon--active {
+  animation: bid-history-rotate 0.8s linear infinite;
+}
+
+@keyframes bid-history-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.bid-history__empty-row td {
+  padding: 1.25rem;
+  color: var(--color-text-muted, #65676e);
+  text-align: center;
 }
 
 .bid-history__title-block {
@@ -167,6 +208,14 @@
 }
 
 @media (max-width: 640px) {
+  .bid-history__header {
+    align-items: flex-start;
+  }
+
+  .bid-history {
+    padding: 1.25rem;
+  }
+
   .hidden-mobile {
     display: none;
   }

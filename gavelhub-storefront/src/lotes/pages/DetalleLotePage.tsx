@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { isAxiosError } from 'axios';
 import { AlertTriangle, Search, X } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
 import { obtenerLote } from '../services/lotesService';
@@ -37,13 +38,13 @@ export const DetalleLotePage: React.FC = () => {
       // 2. Petición HTTP real para obtener el historial de ofertas
       try {
         setOfertas(await ofertasService.obtenerHistorialPorLote(id));
-      } catch (errOfertas) {
+      } catch {
         setOfertas([]);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error al consultar el lote:', err);
       setError(
-        err.response?.status === 404
+        isAxiosError(err) && err.response?.status === 404
           ? 'Este lote no está disponible o fue retirado.'
           : 'No pudimos cargar la información del lote. Inténtalo nuevamente.'
       );
@@ -90,36 +91,16 @@ export const DetalleLotePage: React.FC = () => {
 
       {/* BANNER DE CONFIRMACIÓN DE PUJA EXITOSA */}
       {mensajeConfirmacion && (
-        <div
-          className="lote-confirmacion-banner"
-          style={{
-            marginBottom: '20px',
-            padding: '14px 18px',
-            backgroundColor: '#e6f7ff',
-            border: '1px solid #91d5ff',
-            borderRadius: '6px',
-            color: '#0050b3',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div>
-              <strong style={{ display: 'block', fontSize: '0.95rem' }}>Postura Confirmada</strong>
-              <span style={{ fontSize: '0.85rem' }}>{mensajeConfirmacion}</span>
-            </div>
+        <div className="lote-confirmacion-banner">
+          <div className="lote-confirmacion-banner__copy">
+            <strong>Postura confirmada</strong>
+            <span>{mensajeConfirmacion}</span>
           </div>
           <button
+            type="button"
+            className="lote-confirmacion-banner__close"
             onClick={() => setMensajeConfirmacion(null)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '1rem',
-              color: '#0050b3'
-            }}
+            aria-label="Cerrar confirmación"
           >
             <X size={16} />
           </button>
@@ -149,6 +130,7 @@ export const DetalleLotePage: React.FC = () => {
           <span className="lote-state__icon"><Search size={22} /></span>
           <h3>Lote no encontrado</h3>
           <p>El lote especificado no existe o ha sido retirado de la subasta.</p>
+          <Link to="/lotes" className="lote-state__action">Volver al catálogo</Link>
         </div>
       )}
 

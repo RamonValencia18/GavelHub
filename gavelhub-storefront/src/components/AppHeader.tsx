@@ -22,7 +22,7 @@ export const AppHeader: React.FC = () => {
   return (
     <header className="app-header">
       <div className="app-header__container">
-        <Link to="/" className="app-header__brand" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Link to="/" className="app-header__brand">
           <span className="app-header__logo"><Gavel size={18} /></span>
           <span className="app-header__title">GavelHub</span>
         </Link>
@@ -50,22 +50,13 @@ export const AppHeader: React.FC = () => {
 
         <div className="app-header__user">
           {estaAutenticado ? (
-            <div className="app-header__user-session" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div className="app-header__user-session">
               <span className="app-header__user-badge">
                 <User size={15} /> {obtenerEtiquetaUsuario()}
               </span>
               <button 
                 onClick={logout}
                 className="app-header__logout-btn"
-                style={{
-                  background: 'transparent',
-                  border: '1px solid currentColor',
-                  padding: '4px 8px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '0.8rem',
-                  color: 'inherit'
-                }}
               >
                 Cerrar sesión
               </button>
@@ -74,14 +65,6 @@ export const AppHeader: React.FC = () => {
             <Link 
               to="/login" 
               className="app-header__link app-header__link--login"
-              style={{
-                padding: '6px 14px',
-                backgroundColor: 'var(--color-primary, #000)',
-                color: '#fff',
-                borderRadius: '4px',
-                textDecoration: 'none',
-                fontWeight: 500
-              }}
             >
               Iniciar sesión
             </Link>

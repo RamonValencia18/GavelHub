@@ -1,0 +1,11 @@
+.protected-route-loading {
+  padding: 4rem 1.5rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .protected-route-loading {
+    padding: 3rem 1rem;
+  }
+}

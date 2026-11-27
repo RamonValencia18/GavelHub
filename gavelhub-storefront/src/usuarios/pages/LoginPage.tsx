@@ -133,14 +133,14 @@ export const LoginPage: React.FC = () => {
                         </p>
 
                         {avisoSesion && (
-                            <div className="auth-field-error-box" style={{ marginBottom: '16px', padding: '12px' }}>
+                            <div className="auth-field-error-box auth-field-error-box--notice">
                                 <span>[!]</span>
                                 <span>{avisoSesion}</span>
                             </div>
                         )}
 
                         {errorServidor && (
-                            <div className="auth-field-error-box" style={{ marginBottom: '16px', padding: '12px' }}>
+                            <div className="auth-field-error-box auth-field-error-box--notice">
                                 <AlertTriangle size={14} />
                                 <span>{errorServidor}</span>
                             </div>

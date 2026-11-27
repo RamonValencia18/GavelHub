@@ -48,7 +48,7 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
 
   return (
     <section className="bid-history">
-      <div className="bid-history__header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="bid-history__header">
         <div>
           <div className="bid-history__title-block">
             <span className="bid-history__gavel-icon"><Gavel size={17} /></span>
@@ -66,22 +66,8 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
             onClick={handleRecargarManual}
             disabled={actualizando}
             className="bid-history__refresh-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              backgroundColor: 'transparent',
-              border: '1px solid currentColor',
-              borderRadius: '4px',
-              cursor: actualizando ? 'not-allowed' : 'pointer',
-              fontSize: '0.85rem',
-              color: 'inherit',
-              opacity: actualizando ? 0.6 : 1,
-              transition: 'all 0.2s ease'
-            }}
           >
-            <span style={{ display: 'inline-block', transform: actualizando ? 'rotate(360deg)' : 'none', transition: 'transform 0.6s ease' }}>
+            <span className={actualizando ? 'bid-history__refresh-icon bid-history__refresh-icon--active' : 'bid-history__refresh-icon'}>
               <RefreshCw size={14} />
             </span>
             <span>{actualizando ? 'Actualizando...' : 'Actualizar'}</span>
@@ -100,6 +86,13 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
             </tr>
           </thead>
           <tbody>
+            {ofertas.length === 0 && (
+              <tr className="bid-history__empty-row">
+                <td colSpan={4}>
+                  Aún no hay ofertas para este lote. Puedes iniciar la subasta con la primera postura.
+                </td>
+              </tr>
+            )}
             {ofertas.map((oferta, idx) => {
               const esLider = idx === 0 && oferta.estado === 'ACEPTADA';
               const esMio = oferta.usuarioId === usuarioActualId;

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Clock3, Star } from 'lucide-react';
 import type { Lote } from '../types/lote';
+import type { VentaConDetalle } from '../../ventas/types/venta';
+import { getEstadoPagoLabel, getEstadoPagoMensaje } from '../../common/utils/ventaUtils';
 import { formatCurrency } from '../../common/utils/formatters';
 import {
   getEstadoLoteLabel,
@@ -13,8 +15,17 @@ interface LoteCardProps {
   ofertaMasAlta?: number;
   totalOfertas?: number;
   esFavorito?: boolean;
+  ventaAdjudicada?: VentaConDetalle;
   onVerDetalle: (id: string) => void;
-  onToggleFavorito: (id: string) => void;
+  onToggleFavorito?: (id: string) => void;
+}
+
+function formatearPlazo(plazo?: string | Date | null): string {
+  if (!plazo) return 'No informado por el servicio';
+  const fecha = new Date(plazo);
+  return Number.isNaN(fecha.getTime())
+    ? String(plazo)
+    : new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' }).format(fecha);
 }
 
 export const LoteCard: React.FC<LoteCardProps> = ({
@@ -22,13 +33,16 @@ export const LoteCard: React.FC<LoteCardProps> = ({
   ofertaMasAlta,
   totalOfertas = 0,
   esFavorito = false,
+  ventaAdjudicada,
   onVerDetalle,
   onToggleFavorito,
 }) => {
   const { id, descripcion, estado, precioSalida, fechaHoraCierre, mediaList } = lote;
 
   const imagenPrincipal = mediaList && mediaList.length > 0 ? mediaList[0].url : '';
-  const montoVigente = ofertaMasAlta ?? precioSalida;
+  const montoVigente = ventaAdjudicada
+    ? ventaAdjudicada.monto
+    : ofertaMasAlta ?? precioSalida;
   const [ahora, setAhora] = useState(Date.now());
 
   useEffect(() => {
@@ -60,14 +74,16 @@ export const LoteCard: React.FC<LoteCardProps> = ({
           {getEstadoLoteLabel(estado)}
         </span>
 
-        <button
-          type="button"
-          className={`lot-card__fav-btn ${esFavorito ? 'lot-card__fav-btn--active' : ''}`}
-          onClick={() => onToggleFavorito(id)}
-          aria-label="Seguir lote"
-        >
-          <Star size={16} fill={esFavorito ? 'currentColor' : 'none'} />
-        </button>
+        {!ventaAdjudicada && onToggleFavorito && (
+          <button
+            type="button"
+            className={`lot-card__fav-btn ${esFavorito ? 'lot-card__fav-btn--active' : ''}`}
+            onClick={() => onToggleFavorito(id)}
+            aria-label={esFavorito ? 'Dejar de seguir lote' : 'Seguir lote'}
+          >
+            <Star size={16} fill={esFavorito ? 'currentColor' : 'none'} />
+          </button>
+        )}
       </div>
 
       <div className="lot-card__body">
@@ -76,19 +92,39 @@ export const LoteCard: React.FC<LoteCardProps> = ({
         <div className="lot-card__pricing">
           <div className="lot-card__price-block">
             <span className="lot-card__price-label">
-              {estado === 'CERRADO' ? 'Monto final' : 'Oferta actual'}
+              {ventaAdjudicada || estado === 'CERRADO' ? 'Monto final' : 'Oferta actual'}
             </span>
             <span className="lot-card__price-amount">
-              {formatCurrency(montoVigente)}
+              {montoVigente === undefined
+                ? 'No informado por el servicio'
+                : formatCurrency(montoVigente)}
             </span>
           </div>
-          <span className="lot-card__bids-count">{totalOfertas} ofertas</span>
+          {!ventaAdjudicada && <span className="lot-card__bids-count">{totalOfertas} ofertas</span>}
         </div>
 
-        <div className="lot-card__timer">
-          <span className="lot-card__timer-icon"><Clock3 size={14} /></span>
-          <span>{tiempoVisible}</span>
-        </div>
+        {ventaAdjudicada ? (
+          <dl className="lot-card__sale-details">
+            <div>
+              <dt>Estado del pago</dt>
+              <dd>{getEstadoPagoLabel(ventaAdjudicada.estadoPago)}</dd>
+            </div>
+            <div>
+              <dt>Plazo de pago</dt>
+              <dd>{formatearPlazo(ventaAdjudicada.plazoPago)}</dd>
+            </div>
+            <div>
+              <dt>Estado de entrega</dt>
+              <dd>{ventaAdjudicada.estadoEntrega || 'No informado por el servicio'}</dd>
+            </div>
+            <p>{getEstadoPagoMensaje(ventaAdjudicada.estadoPago)}</p>
+          </dl>
+        ) : (
+          <div className="lot-card__timer">
+            <span className="lot-card__timer-icon"><Clock3 size={14} /></span>
+            <span>{tiempoVisible}</span>
+          </div>
+        )}
       </div>
 
       <div className="lot-card__footer">
