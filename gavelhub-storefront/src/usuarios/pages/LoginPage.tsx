@@ -133,14 +133,14 @@ export const LoginPage: React.FC = () => {
                         </p>
 
                         {avisoSesion && (
-                            <div className="auth-field-error-box" style={{ marginBottom: '16px', padding: '12px' }}>
+                            <div className="auth-field-error-box auth-field-error-box--notice">
                                 <span>[!]</span>
                                 <span>{avisoSesion}</span>
                             </div>
                         )}
 
                         {errorServidor && (
-                            <div className="auth-field-error-box" style={{ marginBottom: '16px', padding: '12px' }}>
+                            <div className="auth-field-error-box auth-field-error-box--notice">
                                 <AlertTriangle size={14} />
                                 <span>{errorServidor}</span>
                             </div>
@@ -166,6 +166,9 @@ export const LoginPage: React.FC = () => {
                                     <input
                                         id="login-correo"
                                         type="email"
+                                        autoComplete="email"
+                                        autoCapitalize="none"
+                                        spellCheck={false}
                                         className="auth-input-box__input"
                                         placeholder="ejemplo@coleccionista.mx"
                                         value={correo}
@@ -183,7 +186,7 @@ export const LoginPage: React.FC = () => {
                                     </div>
                                 ) : (
                                     <div className="auth-field__helper-mono">
-                                        Cuenta autorizada con firma electrónica o KYC.
+
                                     </div>
                                 )}
                             </div>
@@ -210,6 +213,7 @@ export const LoginPage: React.FC = () => {
                                     <input
                                         id="login-password"
                                         type={mostrarContrasena ? 'text' : 'password'}
+                                        autoComplete="current-password"
                                         className="auth-input-box__input"
                                         placeholder="••••••••••••"
                                         value={contrasena}
@@ -223,6 +227,7 @@ export const LoginPage: React.FC = () => {
                                     <button
                                         type="button"
                                         className="auth-input-box__action"
+                                        aria-label={mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                                         onClick={() => setMostrarContrasena(!mostrarContrasena)}
                                     >
                                         {mostrarContrasena ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -268,9 +273,7 @@ export const LoginPage: React.FC = () => {
                     </div>
 
                     <div className="auth-form__bottom">
-                        <div className="auth-security-note">
-                            <span>Conexión cifrada de extremo a extremo de 256 bits</span>
-                        </div>
+
                         <p className="auth-legal-note">
                             GavelHub México • Regulado conforme a las normativas de corretaje
                             <br />y subastas de arte aplicables.

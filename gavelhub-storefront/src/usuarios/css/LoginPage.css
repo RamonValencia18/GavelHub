@@ -67,6 +67,17 @@
     cursor: pointer;
 }
 
+@media (max-width: 640px) {
+    .auth-field__hint-right--link {
+        max-width: none;
+        font-size: 0.7rem;
+    }
+
+    .auth-form-body > div {
+        min-width: 0;
+    }
+}
+
 .auth-checkbox-row {
     display: flex;
     align-items: center;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Search } from 'lucide-react';
 import '../css/LotesFilterBar.css';
 
 interface LotesFilterBarProps {
@@ -28,15 +29,28 @@ export const LotesFilterBar: React.FC<LotesFilterBarProps> = ({
   return (
     <div className="catalog-filters">
       <div className="catalog-filters__search-row">
-        <input
-          type="search"
-          className="catalog-filters__input"
-          placeholder="Buscar por palabra clave o descripción..."
-          value={busqueda}
-          onChange={(e) => onBusquedaChange(e.target.value)}
-        />
+        <label className="catalog-filters__search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            className="catalog-filters__input"
+            placeholder="Buscar por nombre o descripción"
+            aria-label="Buscar lotes por nombre o descripción"
+            value={busqueda}
+            onChange={(e) => onBusquedaChange(e.target.value)}
+          />
+        </label>
 
-        
+        <select
+          className="catalog-filters__select"
+          aria-label="Ordenar lotes"
+          value={orden}
+          onChange={(e) => onOrdenChange(e.target.value)}
+        >
+          <option value="proximo">Cierre más próximo</option>
+          <option value="precio-menor">Precio: menor a mayor</option>
+          <option value="precio-mayor">Precio: mayor a menor</option>
+        </select>
       </div>
 
       <div className="catalog-filters__chips">
@@ -45,6 +59,7 @@ export const LotesFilterBar: React.FC<LotesFilterBarProps> = ({
             key={est.value}
             type="button"
             className={`chip ${filtroEstado === est.value ? 'chip--active' : ''}`}
+            aria-pressed={filtroEstado === est.value}
             onClick={() => onFiltroEstadoChange(est.value)}
           >
             {est.label}

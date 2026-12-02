@@ -1,4 +1,4 @@
-import { api, obtenerDatos } from '../../common/api/client';
+import { api } from '../../common/api/client';
 import { listarLotes } from '../../lotes/services/lotesService';
 import type { Oferta } from '../../ofertas/types/oferta';
 import type { Venta, VentaConDetalle } from '../types/venta';
@@ -6,7 +6,7 @@ import type { Venta, VentaConDetalle } from '../types/venta';
 export const ventasService = {
   async listarMisLotes(): Promise<Venta[]> {
     const respuesta = await api.get<Venta[]>('/ventas/mis-lotes');
-    return obtenerDatos(respuesta);
+    return respuesta.data;
   },
 
   /** Ventas del usuario con su lote y el monto adjudicado. */
@@ -22,7 +22,7 @@ export const ventasService = {
         let monto: number | undefined;
         try {
           const respuesta = await api.get<Oferta>(`/lotes/${venta.loteId}/ofertas/mayor`);
-          monto = obtenerDatos(respuesta).cantidad;
+          monto = respuesta.data.cantidad;
         } catch {
           monto = undefined; // si no se obtiene el monto, la venta se muestra igual
         }

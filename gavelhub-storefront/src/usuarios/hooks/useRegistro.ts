@@ -1,7 +1,12 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { authService, type AuthCredentialsPayload } from '../services/authService';
+
+interface ErrorApi {
+    message?: string | string[];
+}
 
 export const useRegistro = () => {
     const [cargando, setCargando] = useState<boolean>(false);
@@ -24,10 +29,11 @@ export const useRegistro = () => {
             login(token);
             navigate(rutaDestino, { replace: true });
             return true;
-        } catch (err: any) {
-            const respuestaBackend = err.response?.data?.message;
+        } catch (err: unknown) {
+            const errorApi = isAxiosError<ErrorApi>(err) ? err : null;
+            const respuestaBackend = errorApi?.response?.data?.message;
 
-            if (err.response?.status === 409) {
+            if (errorApi?.response?.status === 409) {
                 setErrorServidor('Ya existe una cuenta registrada con este correo electrónico.');
             } else if (respuestaBackend) {
                 setErrorServidor(
@@ -35,7 +41,7 @@ export const useRegistro = () => {
                         ? respuestaBackend.join(' • ')
                         : respuestaBackend
                 );
-            } else if (!err.response) {
+            } else if (errorApi && !errorApi.response) {
                 setErrorServidor(
                     'No se pudo establecer conexión con el servidor central de GavelHub.'
                 );
