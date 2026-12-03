@@ -1,15 +1,13 @@
 export interface OfertaAuditable {
   id: string;
   loteId: string;
-  monto: number;
-  fechaHora: string;
+  cantidad: number;
+  fechaHora: string | Date; // 1. Permite Date si parseas la fecha en el frontend
   usuarioId: string;
-  usuarioNombre: string;
-  usuarioCorreo: string;
-  estado: 'ACEPTADA' | 'SUPERADA' | 'RECHAZADA' | 'ANULADA';
-  motivoRechazo?: string;
-  motivoAnulacion?: string;
-  anuladoPorId?: string;
+  estado: 'ACEPTADA' | 'SUPERADA' | 'RECHAZADA';
+  motivoRechazo?: string | null;  // 2. Acepta null explícito del backend
+  motivoAnulacion?: string | null;
+  anuladoPorId?: string | null;
 }
 
 export interface LoteMonitor {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminOfertasService } from '../../services/admin-ofertas.services';
@@ -24,7 +24,7 @@ export class HistorialAuditableTablaComponent implements OnInit {
   procesando = false;
   errorModal: string | null = null;
 
-  constructor(private adminOfertasService: AdminOfertasService) {}
+  constructor(private adminOfertasService: AdminOfertasService, private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.cargarHistorial();
@@ -36,10 +36,12 @@ export class HistorialAuditableTablaComponent implements OnInit {
       next: (data) => {
         this.ofertas = data;
         this.cargando = false;
+        this.cd.detectChanges();
       },
       error: () => {
         this.error = 'Error al consultar el expediente auditable.';
         this.cargando = false;
+        this.cd.detectChanges();
       }
     });
   }
@@ -58,7 +60,7 @@ export class HistorialAuditableTablaComponent implements OnInit {
     }
 
     this.procesando = true;
-    this.adminOfertasService.anularOferta(this.ofertaSeleccionada.id, this.motivoAnulacion).subscribe({
+    this.adminOfertasService.anularOferta(this.ofertaSeleccionada.loteId, this.ofertaSeleccionada.id).subscribe({
       next: () => {
         this.procesando = false;
         this.ofertaSeleccionada = null;

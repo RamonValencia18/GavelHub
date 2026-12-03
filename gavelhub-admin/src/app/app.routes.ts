@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './components/login/login.component';
-import { MonitorMartilleroGridComponent } from './components/monitor-martillo-grid/monitor-martillo-grid.component';
+import { MonitorMartilleroGridComponent } from './ofertas/components/monitor-martillo-grid/monitor-martillo-grid.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [

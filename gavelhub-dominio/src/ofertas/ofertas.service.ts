@@ -71,4 +71,8 @@ export class OfertasService {
       fechaHora: new Date(),
     });
   }
+
+  async anularOferta(ofertaId: string,): Promise<void> {
+    await this.ofertaRepo.anular(ofertaId);
+  }
 }

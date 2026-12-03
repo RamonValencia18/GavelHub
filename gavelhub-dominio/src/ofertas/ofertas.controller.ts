@@ -4,9 +4,11 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Res,
 } from '@nestjs/common';
@@ -25,7 +27,7 @@ import { UsuarioActual } from 'src/auth/decoradores/usuario-actual.decorator';
 @Controller('lotes/:loteId/ofertas')
 @Autenticado()
 export class OfertasController {
-  constructor(private readonly servicio: OfertasService) {}
+  constructor(private readonly servicio: OfertasService) { }
 
   @Get()
   listarPorLote(@Param('loteId') loteId: string) {
@@ -68,5 +70,13 @@ export class OfertasController {
       }
       throw error;
     }
+  }
+
+  @Patch(':id/anular')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async anular(
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.servicio.anularOferta(id);
   }
 }

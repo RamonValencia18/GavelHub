@@ -7,7 +7,7 @@
     </div>
 
     <div *ngIf="errorMensaje" class="alert-error">
-      <span>⚠️</span> {{ errorMensaje }}
+      {{ errorMensaje }}
     </div>
 
     <form (ngSubmit)="onSubmit()" #loginForm="ngForm">

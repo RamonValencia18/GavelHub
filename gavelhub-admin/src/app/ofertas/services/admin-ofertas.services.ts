@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { LoteMonitor, OfertaAuditable } from '../models/oferta-auditable.model';
-import { environment } from '../../enviroments/enviroment';
+import { environment } from '../../../enviroments/enviroment';
 
 @Injectable({
   providedIn: 'root'
@@ -18,23 +18,12 @@ export class AdminOfertasService {
       map(res => Array.isArray(res) ? res : (res?.datos || []))
     );
   }
-
-
-  /**
-   * Caso de Uso 2: Revisar el historial de ofertas
-   */
   obtenerHistorialAuditable(loteId: string): Observable<OfertaAuditable[]> {
-    return this.http.get<any>(`${this.apiUrl}/lotes/${loteId}/historial-ofertas`).pipe(
+    return this.http.get<any>(`${this.apiUrl}/lotes/${loteId}/ofertas`).pipe(
       map(res => Array.isArray(res) ? res : (res?.datos || []))
     );
   }
-
-  /**
-   * Caso de Uso 3: Anular una oferta
-   */
-  anularOferta(ofertaId: string, motivo: string): Observable<{ oferta: OfertaAuditable; nuevaOfertaMayor: number | null }> {
-    return this.http.post<any>(`${this.apiUrl}/ofertas/${ofertaId}/anular`, { motivo }).pipe(
-      map(res => res?.datos || res)
-    );
+  anularOferta(loteId: string, ofertaId: string): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/lotes/${loteId}/ofertas/${ofertaId}/anular`, {});
   }
 }

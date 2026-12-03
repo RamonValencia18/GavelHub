@@ -24,4 +24,15 @@ export class PrismaOfertaRepository implements OfertaRepository {
   async guardar(oferta: Omit<Oferta, 'id'>): Promise<Oferta> {
     return this.prisma.oferta.create({ data: oferta });
   }
+
+  async anular(ofertaId: string): Promise<void> {
+  await this.prisma.oferta.update({
+    where: {
+      id: ofertaId,
+    },
+    data: {
+      estado: 'RECHAZADA'
+    },
+  });
+}
 }
