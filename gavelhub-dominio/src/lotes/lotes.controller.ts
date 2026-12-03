@@ -3,31 +3,83 @@ import {
   Get,
   Post,
   Patch,
-  Body,
   Param,
+  Body,
+  Query,
   NotFoundException,
+  ConflictException,
   ParseUUIDPipe,
+  HttpCode,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { LotesService } from './lotes.service';
+import { OfertasService } from '../ofertas/ofertas.service';
 import { CrearLoteDto } from './dto/crear-lote.dto';
 import { CambiarEstadoDto } from './dto/cambiar-estado.dto';
-import { Autenticado } from 'src/auth/decoradores/autenticado.decorator';
-import { Rol } from 'src/auth/dominio/usuario';
+import { ConsultarLotesDto } from './dto/consultar-lotes.dto';
+import { CrearOfertaDto } from '../ofertas/dto/crear-oferta.dto';
+import {
+  LoteNoEncontradoError,
+  LoteNoAbiertoError,
+} from './dominio/errores';
+import {
+  UsuarioNoEncontradoError,
+} from '../usuarios/dominio/errores';
+import {
+  OfertaInsuficienteError,
+  FueraDePeriodoError,
+} from '../ofertas/dominio/errores';
+import { Autenticado } from '../auth/decoradores/autenticado.decorator';
+import { UsuarioActual } from '../auth/decoradores/usuario-actual.decorator';
+import { Rol } from '../auth/dominio/usuario';
 
 @Controller('lotes')
 export class LotesController {
-  constructor(private readonly servicio: LotesService) {}
+  constructor(
+    private readonly lotesService: LotesService,
+    private readonly ofertasService: OfertasService,
+  ) {}
 
   @Get()
-  listar() {
-    return this.servicio.listar();
+  async listar(@Query() dto: ConsultarLotesDto) {
+    if (dto.estado || dto.pagina || dto.busqueda) {
+      return this.lotesService.listarPaginado(dto);
+    }
+    return this.lotesService.listar();
   }
 
+  @Get('en-vivo')
+  @Autenticado(Rol.ADMIN)
+  async obtenerMonitorMartillero() {
+    const lotesAbiertos = await this.lotesService.obtenerAbiertos();
+
+    return Promise.all(
+      lotesAbiertos.map(async (lote) => {
+        const ofertaMayor = await this.ofertasService.obtenerMayorOferta(lote.id);
+        const todasLasOfertas = await this.ofertasService.listarPorLote(lote.id);
+
+        const participantesUnicos = new Set(todasLasOfertas.map((o) => o.usuarioId)).size;
+
+        return {
+          id: lote.id,
+          titulo: lote.descripcion,
+          precioSalida: lote.precioSalida,
+          incrementoMinimo: lote.incrementoMinimo,
+          ofertaMayorActual: ofertaMayor ? ofertaMayor.cantidad : null,
+          totalParticipantes: participantesUnicos,
+          totalOfertas: todasLasOfertas.length,
+          fechaHoraCierre: lote.fechaHoraCierre,
+          estado: lote.estado,
+        };
+      }),
+    );
+  }
   @Get(':id')
-  async buscar(@Param('id', ParseUUIDPipe) id: string) {
-    const lote = await this.servicio.buscarPorId(id);
+  async buscarPorId(@Param('id', ParseUUIDPipe) id: string) {
+    const lote = await this.lotesService.buscarPorId(id);
     if (!lote) {
-      throw new NotFoundException(`Lote con id ${id} no encontrado`);
+      throw new NotFoundException(`Lote con ID ${id} no encontrado`);
     }
     return lote;
   }
@@ -35,7 +87,7 @@ export class LotesController {
   @Post()
   @Autenticado(Rol.ADMIN)
   crear(@Body() dto: CrearLoteDto) {
-    return this.servicio.crear(dto);
+    return this.lotesService.crear(dto);
   }
 
   @Patch(':id/estado')
@@ -44,6 +96,68 @@ export class LotesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CambiarEstadoDto,
   ) {
-    return this.servicio.actualizarEstado(id, dto.estado);
+    return this.lotesService.actualizarEstado(id, dto.estado);
+  }
+}
+
+@Controller('lotes/:loteId/ofertas')
+@Autenticado()
+export class OfertasController {
+  constructor(private readonly ofertasService: OfertasService) {}
+
+  /**
+   * GET /lotes/:loteId/ofertas
+   * Historial público de ofertas de un lote ordenado por fecha de recepción
+   */
+  @Get()
+  listarPorLote(@Param('loteId', ParseUUIDPipe) loteId: string) {
+    return this.ofertasService.listarPorLote(loteId);
+  }
+
+  /**
+   * GET /lotes/:loteId/ofertas/mayor
+   * Obtiene la oferta vigente más alta de un lote
+   */
+  @Get('mayor')
+  async obtenerMayor(@Param('loteId', ParseUUIDPipe) loteId: string) {
+    const oferta = await this.ofertasService.obtenerMayorOferta(loteId);
+    if (!oferta) {
+      throw new NotFoundException(`No hay ofertas registradas para el lote ${loteId}`);
+    }
+    return oferta;
+  }
+
+  /**
+   * POST /lotes/:loteId/ofertas
+   * Registra una nueva postura en tiempo real
+   */
+  @Post()
+  @HttpCode(201)
+  async crear(
+    @Param('loteId', ParseUUIDPipe) loteId: string,
+    @UsuarioActual('sub') usuarioId: string,
+    @Body() dto: CrearOfertaDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    try {
+      const oferta = await this.ofertasService.crear(loteId, usuarioId, dto);
+      res.setHeader('Location', `/lotes/${loteId}/ofertas/${oferta.id}`);
+      return oferta;
+    } catch (error) {
+      if (
+        error instanceof LoteNoEncontradoError ||
+        error instanceof UsuarioNoEncontradoError
+      ) {
+        throw new NotFoundException(error.message);
+      }
+      if (
+        error instanceof LoteNoAbiertoError ||
+        error instanceof OfertaInsuficienteError ||
+        error instanceof FueraDePeriodoError
+      ) {
+        throw new ConflictException(error.message);
+      }
+      throw error;
+    }
   }
 }

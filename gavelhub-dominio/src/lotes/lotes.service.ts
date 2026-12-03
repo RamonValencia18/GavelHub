@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { LoteRepository } from './dominio/lotes.repository';
+import type { 
+  LoteRepository, 
+  FiltrosConsultaLotes, 
+  ResultadoPaginado 
+} from './dominio/lotes.repository';
 import { LOTE_REPOSITORY } from './lotes.tokens';
 import { Lote, LoteMedia } from './dominio/entidades';
 
@@ -12,6 +16,14 @@ export class LotesService {
 
   listar(): Promise<Lote[]> {
     return this.loteRepo.listar();
+  }
+
+  listarPaginado(filtros: FiltrosConsultaLotes): Promise<ResultadoPaginado<Lote>> {
+    return this.loteRepo.listarPaginado(filtros);
+  }
+
+  obtenerAbiertos(): Promise<Lote[]> {
+    return this.loteRepo.buscarPorEstado('ABIERTO');
   }
 
   buscarPorId(id: string): Promise<Lote | null> {

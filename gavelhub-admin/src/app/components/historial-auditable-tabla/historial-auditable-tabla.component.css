@@ -1,0 +1,307 @@
+/* Overlay y Contenedor Modal Modal-Backdrop */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 9, 34, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e2da);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0, 9, 34, 0.2);
+  overflow: hidden;
+  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Header del Modal */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  background: var(--color-surface-subtle, #f6f3eb);
+  border-bottom: 1px solid var(--color-border, #e5e2da);
+}
+
+.modal-header h3 {
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary, #000922);
+  margin: 0;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  color: var(--color-text-muted, #65676e);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-close:hover {
+  background-color: var(--color-surface-high, #ebe8e0);
+  color: var(--color-primary, #000922);
+}
+
+/* Body del Modal */
+.modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Tabla Auditable de Ofertas */
+.tabla-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.tabla-admin th {
+  background: var(--color-surface-subtle, #f6f3eb);
+  color: var(--color-text-muted, #65676e);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border, #e5e2da);
+}
+
+.tabla-admin td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border-subtle, #f1eee6);
+  vertical-align: middle;
+}
+
+.tabla-admin tr:last-child td {
+  border-bottom: none;
+}
+
+/* Estados Visuales por Fila */
+.estado-aceptada {
+  background-color: rgba(220, 240, 226, 0.2);
+}
+
+.estado-superada {
+  background-color: var(--color-surface, #ffffff);
+}
+
+.estado-rechazada {
+  background-color: rgba(255, 218, 214, 0.25);
+}
+
+.estado-anulada {
+  background-color: rgba(254, 202, 90, 0.15);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+/* Badges de Estado */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.estado-aceptada .badge {
+  background-color: #dcf0e2;
+  color: #1e5c38;
+}
+
+.estado-superada .badge {
+  background-color: var(--color-surface-subtle, #f6f3eb);
+  color: var(--color-text-muted, #65676e);
+}
+
+.estado-rechazada .badge {
+  background-color: #ffdad6;
+  color: #ba1a1a;
+}
+
+.estado-anulada .badge {
+  background-color: #feca5a;
+  color: #7a5900;
+}
+
+/* Detalles y Textos Secundarios */
+.txt-danger {
+  color: #ba1a1a;
+  font-weight: 600;
+}
+
+.txt-warning {
+  color: #7a5900;
+  font-weight: 600;
+}
+
+/* Botón de Acciones */
+.btn-danger-sm {
+  background-color: #ba1a1a;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-danger-sm:hover {
+  background-color: #93000a;
+}
+
+/* Caja de Confirmación / Formulario de Anulación */
+.box-confirmacion {
+  background: var(--color-surface-subtle, #f6f3eb);
+  border: 1px solid var(--color-border, #e5e2da);
+  border-left: 4px solid #ba1a1a;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.box-confirmacion h4 {
+  margin: 0;
+  color: #ba1a1a;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.box-confirmacion p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-primary, #000922);
+  line-height: 1.4;
+}
+
+.box-confirmacion label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary, #000922);
+}
+
+.box-confirmacion textarea {
+  width: 100%;
+  border: 1px solid var(--color-border, #e5e2da);
+  border-radius: 6px;
+  padding: 0.6rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  resize: vertical;
+  background-color: var(--color-surface, #ffffff);
+}
+
+.box-confirmacion textarea:focus {
+  border-color: #ba1a1a;
+  box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.15);
+}
+
+.box-confirmacion .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn-secondary {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e2da);
+  color: var(--color-primary, #000922);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-high, #ebe8e0);
+}
+
+.btn-danger {
+  background: #ba1a1a;
+  border: none;
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #93000a;
+}
+
+.btn-danger:disabled,
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Alertas */
+.alert-info,
+.alert-danger {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.alert-info {
+  background-color: var(--color-surface-subtle, #f6f3eb);
+  color: var(--color-text-muted, #65676e);
+  border: 1px solid var(--color-border, #e5e2da);
+}
+
+.alert-danger {
+  background-color: #ffdad6;
+  color: #93000a;
+  border: 1px solid #ba1a1a;
+}

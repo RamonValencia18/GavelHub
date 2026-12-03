@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { OfertasController } from './ofertas.controller';
 import { OfertasService } from './ofertas.service';
 import { OFERTA_REPOSITORY } from './ofertas.tokens';
@@ -7,7 +7,10 @@ import { UsuariosModule } from '../usuarios/usuarios.module';
 import { PrismaOfertaRepository } from './infra/ofertas-prisma.repository';
 
 @Module({
-  imports: [LotesModule, UsuariosModule],
+  imports: [
+    forwardRef(() => LotesModule), 
+    UsuariosModule
+  ],
   controllers: [OfertasController],
   providers: [
     OfertasService,

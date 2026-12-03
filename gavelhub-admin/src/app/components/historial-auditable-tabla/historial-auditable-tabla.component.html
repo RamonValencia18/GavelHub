@@ -1,0 +1,73 @@
+<div class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📜 Expediente Auditable de Ofertas — Lote #{{ loteId.slice(0, 6) }}</h3>
+      <button class="btn-close" (click)="alCerrar.emit()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div *ngIf="cargando" class="alert-info">Cargando ofertas registradas en el servidor...</div>
+      <div *ngIf="error" class="alert-danger">{{ error }}</div>
+
+      <table *ngIf="!cargando && !error" class="tabla-admin">
+        <thead>
+          <tr>
+            <th>Hora Exacta</th>
+            <th>Postor (Identidad Real)</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Detalle / Motivo</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of ofertas" [class]="'estado-' + o.estado.toLowerCase()">
+            <td>{{ o.fechaHora | date:'mediumTime' }}</td>
+            <td>
+              <strong>{{ o.usuarioNombre }}</strong><br>
+              <small>{{ o.usuarioCorreo }}</small>
+            </td>
+            <td>{{ o.monto | currency:'MXN':'symbol':'1.0-0' }}</td>
+            <td><span class="badge">{{ o.estado }}</span></td>
+            <td>
+              <small *ngIf="o.motivoRechazo" class="txt-danger">Rechazo: {{ o.motivoRechazo }}</small>
+              <small *ngIf="o.motivoAnulacion" class="txt-warning">Anulación: {{ o.motivoAnulacion }}</small>
+            </td>
+            <td>
+              <button
+                *ngIf="o.estado === 'ACEPTADA' || o.estado === 'SUPERADA'"
+                class="btn-danger-sm"
+                (click)="prepararAnulacion(o)"
+              >
+                🚫 Anular
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- MODAL DE CONFIRMACIÓN CON JUSTIFICACIÓN OBLIGATORIA -->
+      <div *ngIf="ofertaSeleccionada" class="box-confirmacion">
+        <h4>⚠️ Confirmar Anulación de Oferta</h4>
+        <p>Está por anular la postura de <strong>{{ ofertaSeleccionada.monto | currency:'MXN':'symbol':'1.0-0' }}</strong> efectuada por {{ ofertaSeleccionada.usuarioNombre }}.</p>
+
+        <label for="motivo">Motivo justificado de auditoría:</label>
+        <textarea
+          id="motivo"
+          [(ngModel)]="motivoAnulacion"
+          placeholder="Ej. Error tipográfico demostrado o incumplimiento comprobado."
+          rows="3"
+        ></textarea>
+
+        <div *ngIf="errorModal" class="alert-danger">{{ errorModal }}</div>
+
+        <div class="actions">
+          <button class="btn-secondary" (click)="ofertaSeleccionada = null" [disabled]="procesando">Cancelar</button>
+          <button class="btn-danger" (click)="confirmarAnulacion()" [disabled]="procesando">
+            {{ procesando ? 'Anulando...' : 'Confirmar Anulación y Recalcular' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

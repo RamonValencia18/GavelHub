@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { LoteRepository } from '../dominio/lotes.repository';
+import { LoteRepository, FiltrosConsultaLotes, ResultadoPaginado } from '../dominio/lotes.repository';
 import { EstadoLote, Lote, LoteMedia } from '../dominio/entidades';
 
 @Injectable()
@@ -12,6 +12,59 @@ export class PrismaLoteRepository implements LoteRepository {
       include: { mediaList: true, ofertas: true },
       orderBy: { fechaHoraCierre: 'asc' },
     });
+  }
+
+  async buscarPorEstado(estado: EstadoLote): Promise<Lote[]> {
+    return this.prisma.lote.findMany({
+      where: { estado },
+      include: { 
+        mediaList: true, 
+        ofertas: {
+          orderBy: { cantidad: 'desc' },
+        } 
+      },
+      orderBy: { fechaHoraCierre: 'asc' },
+    });
+  }
+
+  async listarPaginado(filtros: FiltrosConsultaLotes): Promise<ResultadoPaginado<Lote>> {
+    const { estado, busqueda, pagina = 1, limite = 10 } = filtros;
+    const skip = (pagina - 1) * limite;
+
+    const where: any = {};
+    if (estado) {
+      where.estado = estado;
+    }
+    if (busqueda) {
+      where.descripcion = {
+        contains: busqueda,
+        mode: 'insensitive',
+      };
+    }
+
+    const [totalItems, datos] = await Promise.all([
+      this.prisma.lote.count({ where }),
+      this.prisma.lote.findMany({
+        where,
+        take: limite,
+        skip,
+        include: { 
+          mediaList: true, 
+          ofertas: {
+            orderBy: { cantidad: 'desc' },
+            take: 1,
+          } 
+        },
+        orderBy: { fechaHoraCierre: 'asc' },
+      }),
+    ]);
+
+    return {
+      datos: datos as unknown as Lote[],
+      totalItems,
+      paginaActual: pagina,
+      totalPaginas: Math.ceil(totalItems / limite),
+    };
   }
 
   async buscarPorId(id: string): Promise<Lote | null> {

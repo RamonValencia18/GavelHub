@@ -1,0 +1,61 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../enviroments/enviroment';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css'],
+})
+export class LoginComponent {
+  correo: string = '';
+  password: string = '';
+  cargando: boolean = false;
+  errorMensaje: string | null = null;
+
+  private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/auth/login`;
+
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
+
+  onSubmit(): void {
+    if (!this.correo || !this.password) {
+      this.errorMensaje = 'Por favor complete las credenciales.';
+      return;
+    }
+
+    this.cargando = true;
+    this.errorMensaje = null;
+
+    this.http.post<any>(this.apiUrl, { correo: this.correo, password: this.password }).subscribe({
+      next: (res) => {
+        const token = res?.datos?.accessToken || res?.accessToken;
+
+        if (token) {
+          localStorage.setItem('gavelhub_admin_token', token);
+          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/monitor';
+          this.router.navigateByUrl(returnUrl);
+        } else {
+          this.errorMensaje = 'Respuesta de autenticación no válida.';
+        }
+        this.cargando = false;
+      },
+      error: (err) => {
+        this.cargando = false;
+        if (err.status === 401 || err.status === 400) {
+          this.errorMensaje = 'Credenciales administrativas inválidas.';
+        } else {
+          this.errorMensaje = 'No se pudo conectar con el servidor central.';
+        }
+      },
+    });
+  }
+}

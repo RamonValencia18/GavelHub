@@ -1,0 +1,67 @@
+<div class="admin-monitor">
+  <header class="admin-monitor__header">
+    <div class="admin-monitor__title-group">
+      <div class="admin-monitor__brand">
+        <span class="admin-monitor__icon">⚖</span>
+        <h2 class="admin-monitor__title">Monitor del Martillero (Subastas en Vivo)</h2>
+      </div>
+      <p class="admin-monitor__subtitle">
+        Supervisión en tiempo real de lotes abiertos, posturas vigentes y sincronización con el servidor central.
+      </p>
+    </div>
+
+    <button type="button" class="admin-monitor__sync-btn" (click)="cargarMonitor()" [disabled]="cargando">
+      <span>{{ cargando ? 'Sincronizando...' : 'Sincronizar Monitor' }}</span>
+    </button>
+  </header>
+
+  <!-- Estado de Carga (Texto simple sin spinner) -->
+  <div *ngIf="cargando && lotes.length === 0" class="admin-monitor__state admin-monitor__state--loading">
+    <p>Conectando con el servidor central de monitoreo...</p>
+  </div>
+
+  <!-- Cuadrícula de Lotes Activos -->
+  <div *ngIf="!cargando || lotes.length > 0" class="admin-monitor__grid">
+    <article *ngFor="let lote of lotes" class="martillero-card">
+      <div class="martillero-card__header">
+        <span class="martillero-card__badge martillero-card__badge--open">
+          EN CURSO
+        </span>
+        <span class="martillero-card__id">Lote #{{ lote.id.slice(0, 6) }}</span>
+      </div>
+
+      <div class="martillero-card__body">
+        <h3 class="martillero-card__title">{{ lote.titulo }}</h3>
+
+        <div class="martillero-card__metrics">
+          <div class="martillero-card__metric martillero-card__metric--highlight">
+            <span class="martillero-card__metric-label">Oferta Más Alta</span>
+            <span class="martillero-card__metric-value">
+              {{ lote.ofertaMayorActual ? (lote.ofertaMayorActual | currency:'MXN':'symbol':'1.0-0') : 'Sin ofertas' }}
+            </span>
+          </div>
+
+          <div class="martillero-card__metric">
+            <span class="martillero-card__metric-label">Participantes</span>
+            <span class="martillero-card__metric-value">{{ lote.totalParticipantes }} activos</span>
+          </div>
+        </div>
+
+        <div class="martillero-card__timer">
+          <span class="martillero-card__timer-icon">⏱</span>
+          <span>Cierre programado: {{ lote.fechaHoraCierre | date:'shortTime' }}</span>
+        </div>
+      </div>
+
+      <div class="martillero-card__footer">
+        <button type="button" class="martillero-card__action-btn" (click)="abrirHistorial(lote.id)">
+          🔍 Historial Completo / Anular
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Componente Modal del Expediente Auditable -->
+  <app-historial-auditable-tabla *ngIf="loteSeleccionadoId" [loteId]="loteSeleccionadoId"
+    (alCerrar)="cerrarHistorial()"></app-historial-auditable-tabla>
+</div>

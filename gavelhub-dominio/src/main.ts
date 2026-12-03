@@ -9,18 +9,21 @@ import { RespuestaUniformeInterceptor } from './comun/interceptores/respuesta-un
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+ const origenesPermitidos = [
+    process.env.FRONTEND_URL || 'http://localhost:5173',
+    'http://localhost:4200', 
+  ];
+
   app.enableCors({
-    origin: (
-      origin: string | undefined,
-      callback: (error: Error | null, allow?: boolean) => void,
-    ) => {
-      if (!origin || origin === frontendUrl) {
+    origin: (origin, callback) => {
+      if (!origin || origenesPermitidos.includes(origin)) {
         callback(null, true);
       } else {
-        callback(null, false);
+        callback(new Error(`Origen ${origin} no permitido por CORS`));
       }
     },
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    allowedHeaders: 'Content-Type, Accept, Authorization',
     credentials: true,
   });
 
