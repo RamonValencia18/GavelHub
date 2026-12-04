@@ -1,0 +1,84 @@
+<div class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <div>
+                <span class="kicker">⚖ CIERRE OFICIAL DE LOTE</span>
+                <h3>Cerrar Lote #{{ lote.id.slice(0, 6) }} y Declarar Resultado</h3>
+            </div>
+            <button type="button" class="btn-close" (click)="cerrar.emit()" [disabled]="procesando">✕</button>
+        </div>
+
+        <!-- VISTA PREVIA ANTES DE CONFIRMAR -->
+        <div *ngIf="!resultado" class="modal-body">
+            <p class="lote-title">{{ lote.descripcion }}</p>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span>PRECIO DE RESERVA</span>
+                    <strong>MX${{ lote.precioReserva | number:'1.0-0' }}</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>OFERTA MÁS ALTA VIGENTE</span>
+                    <strong>
+                        {{ ofertaMayor ? ('MX$' + (ofertaMayor.cantidad | number:'1.0-0')) : 'Sin ofertas' }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="verdict-preview" [class.verdict-preview--ok]="alcanzaReserva">
+                <strong *ngIf="alcanzaReserva">
+                    ⚖ Dictamen preliminar: ADJUDICACIÓN PROCEDENTE
+                </strong>
+                <strong *ngIf="!alcanzaReserva">
+                    ⚠ Dictamen preliminar: LOTE NO VENDIDO
+                </strong>
+                <p *ngIf="alcanzaReserva">
+                    La oferta más alta alcanza el precio de reserva. Al confirmar, se declarará ganador al postor
+                    #{{ ofertaMayor?.usuarioId?.slice(0, 6) }} y se generará la orden de venta pendiente de pago.
+                </p>
+                <p *ngIf="!alcanzaReserva">
+                    {{ ofertaMayor ? 'La oferta más alta no alcanza el precio de reserva exigido.' : 'El lote no recibió
+                    ninguna oferta válida.' }}
+                    Al confirmar, el lote se cerrará sin adjudicación.
+                </p>
+            </div>
+
+            <div *ngIf="errorCierre" class="alert-danger" role="alert">
+                <strong>⚠ No se pudo cerrar el lote:</strong> {{ errorCierre }}
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-outline" (click)="cerrar.emit()" [disabled]="procesando">
+                    Cancelar
+                </button>
+                <button type="button" class="btn-gold" (click)="ejecutarCierre()" [disabled]="procesando">
+                    {{ procesando ? 'Cerrando subasta...' : 'Confirmar Cierre Oficial' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTADO DECLARADO POR EL SERVIDOR -->
+        <div *ngIf="resultado" class="modal-body">
+            <div class="result-banner" [class.result-banner--won]="resultado.adjudicado">
+                <h4>
+                    {{ resultado.adjudicado ? '⚖ RESULTADO: LOTE ADJUDICADO' : 'RESULTADO: LOTE NO VENDIDO' }}
+                </h4>
+                <p *ngIf="resultado.adjudicado">
+                    Ganador declarado: <strong>Postor #{{ resultado.ganadorId?.slice(0, 6) }}</strong> por un monto
+                    final de
+                    <strong>MX${{ resultado.montoFinal | number:'1.0-0' }}</strong>.
+                </p>
+                <p *ngIf="!resultado.adjudicado">
+                    {{ resultado.motivo || 'La subasta cerró sin alcanzar el precio de reserva.' }}
+                </p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-primary" (click)="finalizarYActualizar()">
+                    Aceptar y Volver al Listado
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

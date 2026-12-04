@@ -1,0 +1,178 @@
+<div class="lote-form-page">
+    <nav class="breadcrumb">
+        <a routerLink="/admin/lotes">← Volver a Control de Lotes</a>
+        <span>/</span>
+        <span>Expediente #{{ loteId.slice(0, 6) }}</span>
+    </nav>
+
+    <!-- 1. CARGANDO -->
+    <div *ngIf="cargando" class="state-card">
+        <p>Cargando expediente del lote...</p>
+    </div>
+
+    <!-- 2. NO ENCONTRADO -->
+    <div *ngIf="!cargando && noEncontrado" class="state-card state-card--error">
+        <h2>🔍 Lote no encontrado (404)</h2>
+        <p>El identificador especificado no corresponde a ningún lote registrado.</p>
+        <button type="button" class="btn-navy btn-inline" (click)="volverAlListado()">
+            Volver al listado de lotes
+        </button>
+    </div>
+
+    <!-- 3. ERROR DE CONEXIÓN -->
+    <div *ngIf="!cargando && errorCarga" class="state-card state-card--error">
+        <h2>⚠ Error al consultar el lote</h2>
+        <p>{{ errorCarga }}</p>
+        <button type="button" class="btn-navy btn-inline" (click)="cargarLote()">Reintentar</button>
+    </div>
+
+    <!-- 4. EXPEDIENTE DEL LOTE -->
+    <div *ngIf="!cargando && !noEncontrado && !errorCarga && lote">
+        <header class="header-card">
+            <div>
+                <span class="kicker">⚖ EDICIÓN Y RETIRO DE LOTE</span>
+                <h1 class="header-title">Gestionar Lote #{{ lote.id.slice(0, 6) }}</h1>
+            </div>
+            <span class="badge" [ngClass]="'badge--' + lote.estado.toLowerCase()">
+                {{ lote.estado === 'ABIERTO' ? 'EN CURSO' : lote.estado }}
+            </span>
+        </header>
+
+        <div *ngIf="mensajeExito" class="alert-success" role="status">
+            <strong>Confirmación:</strong> {{ mensajeExito }}
+        </div>
+
+        <div *ngIf="errorOperacion" class="alert-danger" role="alert">
+            <strong>⚠ Operación rechazada:</strong> {{ errorOperacion }}
+        </div>
+
+        <!-- Aviso de regla de negocio si ya existen ofertas -->
+        <div *ngIf="tieneOfertas && !estaFinalizadoORetirado" class="rule-banner">
+            <strong>⚠ Regla de integridad activa ({{ totalOfertasActivas }} ofertas registradas):</strong>
+            <p>
+                Este lote ya recibió pujas de participantes. Por transparencia de la subasta,
+                la descripción y las fotografías están bloqueadas. Si existe una causa justificada,
+                únicamente puedes <strong>retirar el lote</strong> dejando constancia del motivo.
+            </p>
+        </div>
+
+        <div class="grid-two-cols">
+            <!-- PANEL IZQUIERDO: FORMULARIO DE EDICIÓN -->
+            <section class="cream-card" [class.cream-card--disabled]="!puedeEditar">
+                <h2 class="section-title">Corregir Descripción y Fotografías</h2>
+                <p class="section-desc">
+                    Disponible únicamente mientras el lote no tenga ofertas activas.
+                </p>
+
+                <form (ngSubmit)="guardarCambios()" novalidate>
+                    <div class="form-group">
+                        <label for="desc-lote">Descripción detallada del lote *</label>
+                        <textarea id="desc-lote" name="descripcion" rows="4" [(ngModel)]="descripcion"
+                            [disabled]="!puedeEditar || guardandoEdicion"></textarea>
+                        <div *ngIf="erroresEdicion.descripcion" class="field-error">
+                            ⚠ {{ erroresEdicion.descripcion }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="photos-header">
+                            <label>Fotografías del espécimen *</label>
+                            <button *ngIf="puedeEditar" type="button" class="btn-cream btn-sm" (click)="agregarFoto()">
+                                + Agregar fotografía
+                            </button>
+                        </div>
+
+                        <div *ngFor="let foto of fotos; let i = index" class="photo-row">
+                            <input type="url" [name]="'foto-url-' + i" [(ngModel)]="foto.url" placeholder="https://..."
+                                [disabled]="!puedeEditar || guardandoEdicion" />
+                            <input type="text" [name]="'foto-desc-' + i" [(ngModel)]="foto.descripcion"
+                                placeholder="Ej. Anverso / Detalle" [disabled]="!puedeEditar || guardandoEdicion" />
+                            <button *ngIf="puedeEditar && fotos.length > 1" type="button"
+                                class="btn-sm btn-danger-outline" (click)="eliminarFoto(i)">
+                                ✕
+                            </button>
+                        </div>
+
+                        <div *ngIf="erroresEdicion.fotos" class="field-error">
+                            ⚠ {{ erroresEdicion.fotos }}
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-cream" (click)="volverAlListado()">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-navy btn-inline" [disabled]="!puedeEditar || guardandoEdicion">
+                            {{ guardandoEdicion ? 'Guardando...' : 'Guardar Cambios' }}
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- PANEL DERECHO: RETIRO JUSTIFICADO DEL LOTE -->
+            <section class="cream-card cream-card--retiro">
+                <h2 class="section-title">Retirar Lote de la Subasta</h2>
+                <p class="section-desc">
+                    Cancela la subasta del lote dejando registro auditable. Si hay postores, el sistema les notificará
+                    automáticamente.
+                </p>
+
+                <div *ngIf="lote.estado === 'RETIRADO'" class="retired-box">
+                    <strong>Este lote ya se encuentra RETIRADO.</strong>
+                    <p *ngIf="lote.motivoRetiro">Motivo registrado: {{ lote.motivoRetiro }}</p>
+                </div>
+
+                <div *ngIf="lote.estado === 'CERRADO'" class="retired-box">
+                    <strong>Este lote ya fue CERRADO y no puede retirarse.</strong>
+                </div>
+
+                <div *ngIf="puedeRetirar">
+                    <div class="form-group">
+                        <label for="motivo-retiro">Motivo oficial del retiro *</label>
+                        <textarea id="motivo-retiro" name="motivoRetiro" rows="4" [(ngModel)]="motivoRetiro"
+                            placeholder="Ej. El consignatario solicitó el retiro por dictamen pericial pendiente."
+                            [disabled]="retirando"></textarea>
+                        <div *ngIf="errorMotivo" class="field-error">
+                            ⚠ {{ errorMotivo }}
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-danger" (click)="solicitarConfirmacionRetiro()"
+                        [disabled]="retirando">
+                        Retirar Lote
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN EXPLÍCITA ANTES DE RETIRAR -->
+    <div *ngIf="mostrarConfirmacionRetiro" class="modal-backdrop">
+        <div class="modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header-row">
+                <h3>⚠ Confirmar Retiro Irreversible del Lote</h3>
+                <button type="button" class="btn-close-modal" (click)="mostrarConfirmacionRetiro = false">✕</button>
+            </div>
+            <p>
+                Está a punto de retirar el lote <strong>{{ lote?.descripcion }}</strong>.
+                Esta acción no se puede deshacer.
+            </p>
+            <p *ngIf="tieneOfertas" class="warning-text">
+                Se notificará automáticamente a los participantes de las {{ totalOfertasActivas }} ofertas registradas.
+            </p>
+            <div class="quote-motivo">
+                <strong>Motivo a registrar:</strong> "{{ motivoRetiro }}"
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cream" (click)="mostrarConfirmacionRetiro = false"
+                    [disabled]="retirando">
+                    Cancelar
+                </button>
+                <button type="button" class="btn-danger" (click)="confirmarRetiro()" [disabled]="retirando">
+                    {{ retirando ? 'Procesando retiro...' : 'Sí, Retirar Lote Definitivamente' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -12,6 +12,10 @@
 
     <button type="button" class="admin-monitor__sync-btn" (click)="cargarMonitor()" [disabled]="cargando">
       <span>{{ cargando ? 'Sincronizando...' : 'Sincronizar Monitor' }}</span>
+      <a routerLink="/admin/lotes" class="btn-sync">Gestionar Lotes</a>
+    </button>
+    <button>
+      <a routerLink="/admin/lotes" class="btn-sync">Gestionar Lotes</a>
     </button>
   </header>
 
