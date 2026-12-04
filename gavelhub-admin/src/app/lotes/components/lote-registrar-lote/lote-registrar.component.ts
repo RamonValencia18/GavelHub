@@ -1,10 +1,11 @@
 import { CommonModule } from "@angular/common";
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild } from "@angular/core";
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterModule } from "@angular/router";
 import { finalize } from "rxjs";
 import { AdminLotesService } from "../../services/admin-lotes.service";
 import { IconoComponent } from "../../../shared/icono/icono.component";
+import { ConCambiosSinGuardar } from "../../../guards/cambios-sin-guardar.guard";
 
 interface FotoFormItem {
     url: string;
@@ -39,7 +40,7 @@ const CAMPO_POR_ERROR: Record<string, string> = {
     templateUrl: './lote-registrar.component.html',
     styleUrls: ['./lote-registrar.component.css'],
 })
-export class LoteRegistrarComponent implements AfterViewInit {
+export class LoteRegistrarComponent implements AfterViewInit, ConCambiosSinGuardar {
     @ViewChild("campoDescripcion") campoDescripcion?: ElementRef<HTMLTextAreaElement>;
 
     readonly opcionesConservacion: OpcionConservacion[] = [
@@ -62,6 +63,7 @@ export class LoteRegistrarComponent implements AfterViewInit {
     errores: Record<string, string> = {};
     guardando = false;
     arrastrando = false;
+    private guardado = false;
     errorOperacion: string | null = null;
 
     constructor(
@@ -219,6 +221,7 @@ export class LoteRegistrarComponent implements AfterViewInit {
             })
         ).subscribe({
             next: (lote) => {
+                this.guardado = true;
                 this.router.navigate(['/admin/lotes', lote.id, 'programar'], {
                     queryParams: { nuevo: 1 }
                 });
@@ -227,6 +230,28 @@ export class LoteRegistrarComponent implements AfterViewInit {
                 this.errorOperacion = err?.message || "Ocurrió un error al registrar el lote.";
             }
         });
+    }
+
+    tieneCambiosSinGuardar(): boolean {
+        if (this.guardado) return false;
+        const fotosConDatos = this.fotos.some(
+            (f) => f.url.trim() || (f.descripcion.trim() && f.descripcion !== "Vista principal")
+        );
+        return !!(
+            this.descripcion.trim() ||
+            this.estadoConservacion ||
+            this.precioSalida !== null ||
+            this.incrementoMinimo !== null ||
+            this.tieneReserva ||
+            fotosConDatos
+        );
+    }
+
+    @HostListener("window:beforeunload", ["$event"])
+    alSalirDelNavegador(evento: BeforeUnloadEvent): void {
+        if (this.tieneCambiosSinGuardar()) {
+            evento.preventDefault();
+        }
     }
 
     private enfocarPrimerError(): void {

@@ -4,6 +4,7 @@ import { MonitorMartilleroGridComponent } from './ofertas/components/monitor-mar
 import { LotesAdminListaComponent } from './lotes/components/lotes-admin-lista/lotes-admin-lista.component';
 import { LoteEditarRetirarComponent } from './lotes/components/lote-editar-retirar/lote-editar-retirar.component';
 import { LoteRegistrarComponent } from './lotes/components/lote-registrar-lote/lote-registrar.component';
+import { LoteProgramarSubastaComponent } from './lotes/components/lote-programar-subasta/lote-programar-subasta.component';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { authGuard } from './guards/auth.guard';
 import { cambiosSinGuardarGuard } from './guards/cambios-sin-guardar.guard';
@@ -22,7 +23,16 @@ export const routes: Routes = [
       { path: '', redirectTo: 'lotes', pathMatch: 'full' },
       { path: 'monitor', component: MonitorMartilleroGridComponent },
       { path: 'lotes', component: LotesAdminListaComponent },
-      { path: 'lotes/agregar', component: LoteRegistrarComponent },
+      {
+        path: 'lotes/agregar',
+        component: LoteRegistrarComponent,
+        canDeactivate: [cambiosSinGuardarGuard],
+      },
+      {
+        path: 'lotes/:id/programar',
+        component: LoteProgramarSubastaComponent,
+        canDeactivate: [cambiosSinGuardarGuard],
+      },
       {
         path: 'lotes/:id/gestionar',
         component: LoteEditarRetirarComponent,

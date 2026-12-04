@@ -1,0 +1,252 @@
+<div class="registro">
+  <nav class="migas" aria-label="Ruta">
+    <a routerLink="/admin/lotes"><app-icono nombre="flecha-izquierda" /> Lotes</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Programar subasta</span>
+  </nav>
+
+  @if (cargando) {
+    <div class="pantalla-estado" role="status">
+      <span class="girando girando--oscuro" aria-hidden="true"></span>
+      <p>Cargando lote...</p>
+    </div>
+  } @else if (noEncontrado) {
+    <div class="pantalla-estado">
+      <span class="pantalla-estado__icono"><app-icono nombre="buscar" tamano="26" /></span>
+      <h1 class="pantalla-estado__titulo">Lote no encontrado</h1>
+      <p>El lote que buscas no existe o fue eliminado.</p>
+      <a routerLink="/admin/lotes" class="boton boton--principal">Volver a lotes</a>
+    </div>
+  } @else if (errorCarga) {
+    <div class="pantalla-estado pantalla-estado--error" role="alert">
+      <span class="pantalla-estado__icono"><app-icono nombre="alerta" tamano="26" /></span>
+      <h1 class="pantalla-estado__titulo">No se pudo cargar el lote</h1>
+      <p>{{ errorCarga }}</p>
+      <button type="button" class="boton boton--principal" (click)="cargarLote()">Reintentar</button>
+    </div>
+  } @else if (lote) {
+    <header class="encabezado">
+      <div>
+        <h1 class="encabezado__titulo">Programar subasta</h1>
+        <p class="encabezado__texto">Define cuándo abre y cierra la puja. Al guardar, el lote se publica en el portal.</p>
+      </div>
+      <span class="etiqueta" [ngClass]="'etiqueta--' + lote.estado.toLowerCase()">{{ lote.estado }}</span>
+    </header>
+
+    @if (recienRegistrado) {
+      <div class="aviso aviso--exito" role="status">
+        <app-icono nombre="check" tamano="20" />
+        <div>
+          <strong>Lote registrado en borrador</strong>
+          <p>Ahora define sus fechas para publicarlo.</p>
+        </div>
+      </div>
+    }
+    @if (mensajeExito) {
+      <div class="aviso aviso--exito" role="status">
+        <app-icono nombre="check" tamano="20" />
+        <div>
+          <strong>Subasta programada</strong>
+          <p>{{ mensajeExito }}</p>
+        </div>
+      </div>
+    }
+    @if (errorOperacion) {
+      <div class="aviso-error" role="alert">
+        <app-icono nombre="alerta" tamano="20" />
+        <div>
+          <strong>No se pudo programar la subasta</strong>
+          <p>{{ errorOperacion }}</p>
+        </div>
+      </div>
+    }
+    @if (!puedeProgramar && !mensajeExito) {
+      <div class="aviso aviso--regla" role="status">
+        <app-icono nombre="info" tamano="20" />
+        <div>
+          <strong>Este lote ya no se puede programar</strong>
+          <p>Solo se programan lotes en borrador, o publicados que todavía no abren y no tienen ofertas.</p>
+        </div>
+      </div>
+    }
+
+    <div class="cuerpo">
+      <form class="formulario" (ngSubmit)="solicitarConfirmacion()" novalidate>
+        <section class="seccion" aria-labelledby="sec-apertura" [class.seccion--bloqueada]="!puedeProgramar">
+          <h2 class="seccion__titulo" id="sec-apertura"><span class="seccion__num">1</span> Apertura a ofertas</h2>
+
+          <div class="campo">
+            <label for="apertura">Fecha y hora de apertura</label>
+            <input
+              id="apertura"
+              type="datetime-local"
+              name="apertura"
+              class="fecha"
+              [min]="minimo"
+              [(ngModel)]="apertura"
+              [disabled]="!puedeProgramar || guardando"
+              [class.invalido]="errores['apertura']"
+              [attr.aria-invalid]="!!errores['apertura']"
+            />
+            <div class="atajos" role="group" aria-label="Atajos de apertura">
+              @for (atajo of atajosApertura; track atajo.etiqueta) {
+                <button type="button" class="atajo" (click)="usarApertura(atajo.calcular())" [disabled]="!puedeProgramar || guardando">
+                  {{ atajo.etiqueta }}
+                </button>
+              }
+            </div>
+            <p class="ayuda">Antes de esta hora el lote se ve en el portal, pero no acepta ofertas.</p>
+            @if (errores['apertura']) {
+              <p class="error"><app-icono nombre="alerta" /> {{ errores['apertura'] }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="seccion" aria-labelledby="sec-cierre" [class.seccion--bloqueada]="!puedeProgramar">
+          <h2 class="seccion__titulo" id="sec-cierre"><span class="seccion__num">2</span> Cierre</h2>
+
+          <div class="campo">
+            <label for="cierre">Fecha y hora de cierre</label>
+            <input
+              id="cierre"
+              type="datetime-local"
+              name="cierre"
+              class="fecha"
+              [min]="apertura || minimo"
+              [(ngModel)]="cierre"
+              [disabled]="!puedeProgramar || guardando"
+              [class.invalido]="errores['cierre']"
+              [attr.aria-invalid]="!!errores['cierre']"
+            />
+            <div class="atajos" role="group" aria-label="Duración de la subasta">
+              <span class="atajos__etiqueta">Durar</span>
+              @for (opcion of duraciones; track opcion.etiqueta) {
+                <button type="button" class="atajo" (click)="usarDuracion(opcion.ms)" [disabled]="!puedeProgramar || guardando">
+                  {{ opcion.etiqueta }}
+                </button>
+              }
+            </div>
+            <p class="ayuda">Una oferta que llegue después de esta hora no se acepta, aunque sea más alta.</p>
+            @if (errores['cierre']) {
+              <p class="error"><app-icono nombre="alerta" /> {{ errores['cierre'] }}</p>
+            }
+          </div>
+
+          @if (duracion) {
+            <p class="duracion"><app-icono nombre="reloj" /> La subasta durará <strong>{{ duracion }}</strong></p>
+          }
+        </section>
+
+        <div class="acciones">
+          <a routerLink="/admin/lotes" class="boton boton--texto">Volver a lotes</a>
+          <button type="submit" class="boton boton--principal" [disabled]="!puedeProgramar || guardando">
+            <app-icono nombre="check" /> Programar y publicar
+          </button>
+        </div>
+      </form>
+
+      <aside class="previa" aria-label="Resumen del lote">
+        <div class="tarjeta">
+          <div class="tarjeta__foto">
+            @if (lote.mediaList?.[0]; as foto) {
+              <img [src]="foto.url" alt="" />
+            } @else {
+              <div class="tarjeta__sin-foto">
+                <app-icono nombre="imagen" tamano="28" />
+                <span>Sin portada</span>
+              </div>
+            }
+            <span class="etiqueta etiqueta--flotante" [ngClass]="'etiqueta--' + lote.estado.toLowerCase()">{{ lote.estado }}</span>
+          </div>
+          <div class="tarjeta__cuerpo">
+            @if (lote.estadoConservacion) {
+              <span class="tarjeta__conservacion">{{ lote.estadoConservacion }}</span>
+            }
+            <p class="tarjeta__titulo">{{ lote.descripcion }}</p>
+            <dl class="tarjeta__datos">
+              <div>
+                <dt>Salida</dt>
+                <dd>{{ lote.precioSalida | currency:'MXN':'symbol-narrow':'1.0-2' }}</dd>
+              </div>
+              <div>
+                <dt>Incremento</dt>
+                <dd>{{ lote.incrementoMinimo | currency:'MXN':'symbol-narrow':'1.0-2' }}</dd>
+              </div>
+              <div>
+                <dt>Reserva</dt>
+                <dd>{{ lote.precioReserva > 0 ? (lote.precioReserva | currency:'MXN':'symbol-narrow':'1.0-2') : 'Sin reserva' }}</dd>
+              </div>
+              <div>
+                <dt>Fotos</dt>
+                <dd>{{ lote.mediaList?.length ?? 0 }}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <ol class="linea">
+          <li class="linea__punto linea__punto--hecho">
+            <span class="linea__marca" aria-hidden="true"></span>
+            <span class="linea__titulo">Se publica</span>
+            <span class="linea__fecha">{{ mensajeExito || lote.estado !== 'BORRADOR' ? 'Ya está en el portal' : 'Al confirmar' }}</span>
+          </li>
+          <li class="linea__punto" [class.linea__punto--hecho]="!!apertura">
+            <span class="linea__marca" aria-hidden="true"></span>
+            <span class="linea__titulo">Abre a ofertas</span>
+            <span class="linea__fecha">{{ formatear(apertura) }}</span>
+          </li>
+          <li class="linea__punto" [class.linea__punto--hecho]="!!cierre">
+            <span class="linea__marca" aria-hidden="true"></span>
+            <span class="linea__titulo">Cierra</span>
+            <span class="linea__fecha">{{ formatear(cierre) }}</span>
+          </li>
+        </ol>
+      </aside>
+    </div>
+  }
+
+  @if (confirmando) {
+    <div class="modal-fondo" (click)="cancelarConfirmacion()">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-confirmar"
+        aria-describedby="texto-confirmar"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="modal__icono"><app-icono nombre="alerta" tamano="22" /></span>
+        <h2 class="modal__titulo" id="titulo-confirmar">¿Programar y publicar este lote?</h2>
+        <p class="modal__texto" id="texto-confirmar">
+          El lote aparecerá en el portal en cuanto confirmes y ya no podrá regresar a borrador.
+        </p>
+        <dl class="modal__datos">
+          <div>
+            <dt>Abre</dt>
+            <dd>{{ formatear(apertura) }}</dd>
+          </div>
+          <div>
+            <dt>Cierra</dt>
+            <dd>{{ formatear(cierre) }}</dd>
+          </div>
+          <div>
+            <dt>Duración</dt>
+            <dd>{{ duracion }}</dd>
+          </div>
+        </dl>
+        <div class="modal__acciones">
+          <button type="button" class="boton boton--texto" (click)="cancelarConfirmacion()" [disabled]="guardando">
+            Cancelar
+          </button>
+          <button #botonConfirmar type="button" class="boton boton--principal" (click)="programar()" [disabled]="guardando">
+            @if (guardando) {
+              <span class="girando" aria-hidden="true"></span> Publicando...
+            } @else {
+              Sí, publicar
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

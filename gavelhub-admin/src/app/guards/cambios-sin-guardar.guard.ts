@@ -1,10 +1,13 @@
 import { CanDeactivateFn } from '@angular/router';
-import { LoteEditarRetirarComponent } from '../lotes/components/lote-editar-retirar/lote-editar-retirar.component';
 
-export const cambiosSinGuardarGuard: CanDeactivateFn<LoteEditarRetirarComponent> = (
+export interface ConCambiosSinGuardar {
+    tieneCambiosSinGuardar(): boolean;
+}
+
+export const cambiosSinGuardarGuard: CanDeactivateFn<ConCambiosSinGuardar> = (
     component
 ) => {
-    if (component.tieneCambiosSinGuardar()) {
+    if (component?.tieneCambiosSinGuardar()) {
         return window.confirm(
             'Tienes cambios sin guardar en el formulario del lote. ¿Seguro que deseas salir y descartarlos?'
         );
