@@ -33,13 +33,14 @@ import {
 import { Autenticado } from '../auth/decoradores/autenticado.decorator';
 import { UsuarioActual } from '../auth/decoradores/usuario-actual.decorator';
 import { Rol } from '../auth/dominio/usuario';
-
+import { EditarLoteDto } from './dto/editar-lote.dto';
+import { RetirarLoteDto } from './dto/retirar-lote.dto';
 @Controller('lotes')
 export class LotesController {
   constructor(
     private readonly lotesService: LotesService,
     private readonly ofertasService: OfertasService,
-  ) {}
+  ) { }
 
   @Get()
   async listar(@Query() dto: ConsultarLotesDto) {
@@ -98,12 +99,34 @@ export class LotesController {
   ) {
     return this.lotesService.actualizarEstado(id, dto.estado);
   }
+
+  @Patch(':id')
+  @Autenticado(Rol.ADMIN)
+  editar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EditarLoteDto) {
+    return this.lotesService.editar(id, dto);
+  }
+
+  @Patch(':id/retirar')
+  @Autenticado(Rol.ADMIN)
+  retirar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RetirarLoteDto,
+  ) {
+    return this.lotesService.retirar(id, dto.motivo);
+  }
+
+  @Post(':id/cerrar')
+  @HttpCode(200)
+  @Autenticado(Rol.ADMIN)
+  cerrarYDeclararResultado(@Param('id', ParseUUIDPipe) id: string) {
+    return this.lotesService.cerrarYDeclararResultado(id);
+  }
 }
 
 @Controller('lotes/:loteId/ofertas')
 @Autenticado()
 export class OfertasController {
-  constructor(private readonly ofertasService: OfertasService) {}
+  constructor(private readonly ofertasService: OfertasService) { }
 
   /**
    * GET /lotes/:loteId/ofertas
