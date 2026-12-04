@@ -15,12 +15,12 @@ export class ConsultarLotesDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  pagina?: number = 1;
+  pagina?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limite?: number = 10;
+  limite?: number;
 }
