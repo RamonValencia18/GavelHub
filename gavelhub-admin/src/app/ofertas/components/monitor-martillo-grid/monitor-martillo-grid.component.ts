@@ -4,11 +4,12 @@ import { AdminOfertasService } from '../../services/admin-ofertas.services';
 import { LoteMonitor } from '../../models/oferta-auditable.model';
 import { HistorialAuditableTablaComponent } from '../historial-auditable-tabla/historial-auditable-tabla.component';
 import { finalize } from 'rxjs/operators';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-monitor-martillero-grid',
   standalone: true,
-  imports: [CommonModule, HistorialAuditableTablaComponent],
+  imports: [CommonModule, HistorialAuditableTablaComponent, RouterLink],
   templateUrl: './monitor-martillo-grid.component.html',
   styleUrls: ['./monitor-martillo-grid.component.css']
 })

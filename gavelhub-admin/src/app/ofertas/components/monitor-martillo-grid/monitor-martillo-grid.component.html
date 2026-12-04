@@ -10,13 +10,15 @@
       </p>
     </div>
 
-    <button type="button" class="admin-monitor__sync-btn" (click)="cargarMonitor()" [disabled]="cargando">
-      <span>{{ cargando ? 'Sincronizando...' : 'Sincronizar Monitor' }}</span>
-      <a routerLink="/admin/lotes" class="btn-sync">Gestionar Lotes</a>
-    </button>
-    <button>
-      <a routerLink="/admin/lotes" class="btn-sync">Gestionar Lotes</a>
-    </button>
+    <div style="display: flex; align-items: center; gap: 0.65rem;">
+      <a routerLink="/admin/lotes" class="admin-monitor__sync-btn"
+        style="text-decoration: none; display: inline-flex; align-items: center; font-family: inherit;">
+        Gestionar Lotes
+      </a>
+      <button type="button" class="admin-monitor__sync-btn" (click)="cargarMonitor()" [disabled]="cargando">
+        <span>{{ cargando ? 'Sincronizando...' : 'Sincronizar Monitor' }}</span>
+      </button>
+    </div>
   </header>
 
   <!-- Estado de Carga (Texto simple sin spinner) -->
