@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useLogin } from '../hooks/useLogin';
@@ -255,7 +255,7 @@ export const LoginPage: React.FC = () => {
                             {/* Botón Entrar */}
                             <button type="submit" className="auth-btn-gold" disabled={cargando}>
                                 <span>{cargando ? 'Verificando credenciales...' : 'Entrar a mi cuenta'}</span>
-                                <span>→</span>
+                                <ArrowRight size={18} aria-hidden="true" />
                             </button>
 
                             <div className="auth-divider">

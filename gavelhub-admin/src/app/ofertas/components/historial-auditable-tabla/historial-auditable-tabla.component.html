@@ -2,7 +2,7 @@
   <div class="modal-card">
     <div class="modal-header">
       <h3>Expediente Auditable de Ofertas — Lote #{{ loteId.slice(0, 6) }}</h3>
-      <button class="btn-close" (click)="alCerrar.emit()">✕</button>
+      <button type="button" class="btn-close" (click)="alCerrar.emit()" aria-label="Cerrar historial"><app-icono nombre="cerrar" /></button>
     </div>
 
     <div class="modal-body">

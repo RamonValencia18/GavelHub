@@ -2,10 +2,10 @@
     <div class="modal-card" role="dialog" aria-modal="true">
         <div class="modal-header">
             <div>
-                <span class="kicker">⚖ CIERRE OFICIAL DE LOTE</span>
+                <span class="kicker"><app-icono nombre="mazo" /> CIERRE OFICIAL DE LOTE</span>
                 <h3>Cerrar Lote #{{ lote.id.slice(0, 6) }} y Declarar Resultado</h3>
             </div>
-            <button type="button" class="btn-close" (click)="cerrar.emit()" [disabled]="procesando">✕</button>
+            <button type="button" class="btn-close" (click)="cerrar.emit()" [disabled]="procesando" aria-label="Cerrar"><app-icono nombre="cerrar" /></button>
         </div>
 
         <!-- VISTA PREVIA ANTES DE CONFIRMAR -->
@@ -28,10 +28,10 @@
 
             <div class="verdict-preview" [class.verdict-preview--ok]="alcanzaReserva">
                 <strong *ngIf="alcanzaReserva">
-                    ⚖ Dictamen preliminar: ADJUDICACIÓN PROCEDENTE
+                    <app-icono nombre="mazo" /> Dictamen preliminar: ADJUDICACIÓN PROCEDENTE
                 </strong>
                 <strong *ngIf="!alcanzaReserva">
-                    ⚠ Dictamen preliminar: LOTE NO VENDIDO
+                    <app-icono nombre="alerta" /> Dictamen preliminar: LOTE NO VENDIDO
                 </strong>
                 <p *ngIf="alcanzaReserva">
                     La oferta más alta alcanza el precio de reserva. Al confirmar, se declarará ganador al postor
@@ -45,7 +45,7 @@
             </div>
 
             <div *ngIf="errorCierre" class="alert-danger" role="alert">
-                <strong>⚠ No se pudo cerrar el lote:</strong> {{ errorCierre }}
+                <strong><app-icono nombre="alerta" /> No se pudo cerrar el lote:</strong> {{ errorCierre }}
             </div>
 
             <div class="modal-actions">
@@ -62,7 +62,8 @@
         <div *ngIf="resultado" class="modal-body">
             <div class="result-banner" [class.result-banner--won]="resultado.adjudicado">
                 <h4>
-                    {{ resultado.adjudicado ? '⚖ RESULTADO: LOTE ADJUDICADO' : 'RESULTADO: LOTE NO VENDIDO' }}
+                    <app-icono [nombre]="resultado.adjudicado ? 'mazo' : 'alerta'" />
+                    {{ resultado.adjudicado ? 'RESULTADO: LOTE ADJUDICADO' : 'RESULTADO: LOTE NO VENDIDO' }}
                 </h4>
                 <p *ngIf="resultado.adjudicado">
                     Ganador declarado: <strong>Postor #{{ resultado.ganadorId?.slice(0, 6) }}</strong> por un monto

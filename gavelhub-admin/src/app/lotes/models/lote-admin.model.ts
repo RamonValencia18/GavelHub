@@ -25,12 +25,13 @@ export interface VentaAdjudicada {
 export interface LoteAdmin {
     id: string;
     descripcion: string;
+    estadoConservacion?: string | null;
     estado: EstadoLote;
     precioSalida: number;
     incrementoMinimo: number;
     precioReserva: number;
-    fechaHoraApertura: string | Date;
-    fechaHoraCierre: string | Date;
+    fechaHoraApertura: string | Date | null;
+    fechaHoraCierre: string | Date | null;
     usuarioId: string;
     mediaList?: LoteMediaAdmin[];
     ofertas?: OfertaResumen[];
@@ -54,4 +55,18 @@ export interface ResultadoCierreLote {
     ganadorId?: string;
     montoFinal?: number;
     venta?: VentaAdjudicada | null;
+}
+
+export interface CrearLotePayload {
+    descripcion: string;
+    estadoConservacion?: string | null;
+    precioSalida: number;
+    incrementoMinimo: number;
+    precioReserva?: number;
+    mediaList: { url: string; descripcion: string }[];
+}
+
+export interface ProgramarSubastaPayload {
+    fechaHoraApertura: string;
+    fechaHoraCierre: string;
 }

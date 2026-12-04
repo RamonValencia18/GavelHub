@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IconoComponent } from '../../../shared/icono/icono.component';
 import { AdminOfertasService } from '../../services/admin-ofertas.services';
 import { LoteMonitor } from '../../models/oferta-auditable.model';
 import { HistorialAuditableTablaComponent } from '../historial-auditable-tabla/historial-auditable-tabla.component';
@@ -9,7 +10,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-monitor-martillero-grid',
   standalone: true,
-  imports: [CommonModule, HistorialAuditableTablaComponent, RouterLink],
+  imports: [CommonModule, HistorialAuditableTablaComponent, RouterLink, IconoComponent],
   templateUrl: './monitor-martillo-grid.component.html',
   styleUrls: ['./monitor-martillo-grid.component.css']
 })

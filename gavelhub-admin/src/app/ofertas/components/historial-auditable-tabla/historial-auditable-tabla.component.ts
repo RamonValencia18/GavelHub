@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IconoComponent } from '../../../shared/icono/icono.component';
 import { FormsModule } from '@angular/forms';
 import { AdminOfertasService } from '../../services/admin-ofertas.services';
 import { OfertaAuditable } from '../../models/oferta-auditable.model';
@@ -7,7 +8,7 @@ import { OfertaAuditable } from '../../models/oferta-auditable.model';
 @Component({
   selector: 'app-historial-auditable-tabla',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IconoComponent],
   templateUrl: './historial-auditable-tabla.component.html',
   styleUrls: ['./historial-auditable-tabla.component.css']
 })

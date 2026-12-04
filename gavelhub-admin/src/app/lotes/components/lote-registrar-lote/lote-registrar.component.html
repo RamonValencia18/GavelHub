@@ -1,0 +1,350 @@
+<div class="registro">
+  <nav class="migas" aria-label="Ruta">
+    <a routerLink="/admin/lotes"><app-icono nombre="flecha-izquierda" /> Lotes</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Registrar lote</span>
+  </nav>
+
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Registrar lote</h1>
+      <p class="encabezado__texto">
+        Se guarda como borrador y no aparece en el portal hasta que programes su subasta.
+      </p>
+    </div>
+    <span class="etiqueta">Borrador</span>
+  </header>
+
+  @if (errorOperacion) {
+    <div class="aviso-error" role="alert">
+      <app-icono nombre="alerta" tamano="20" />
+      <div>
+        <strong>No se pudo registrar el lote</strong>
+        <p>{{ errorOperacion }}</p>
+      </div>
+    </div>
+  }
+
+  <div class="cuerpo">
+    <form class="formulario" (ngSubmit)="registrar()" novalidate>
+
+      <section class="seccion" aria-labelledby="sec-descripcion">
+        <h2 class="seccion__titulo" id="sec-descripcion"><span class="seccion__num">1</span> Descripción</h2>
+
+        <div class="campo">
+          <div class="campo__cabecera">
+            <label for="descripcion">Descripción detallada</label>
+            <span class="contador" [class.contador--ok]="totalCaracteres >= 10">{{ totalCaracteres }} / mín. 10</span>
+          </div>
+          <textarea
+            #campoDescripcion
+            id="descripcion"
+            name="descripcion"
+            rows="4"
+            placeholder="Ej. Moneda Centenario 50 pesos oro, 1943, certificada NGC MS64"
+            [(ngModel)]="descripcion"
+            [disabled]="guardando"
+            [class.invalido]="errores['descripcion']"
+            [attr.aria-invalid]="!!errores['descripcion']"
+            aria-describedby="error-descripcion"
+          ></textarea>
+          @if (errores['descripcion']) {
+            <p class="error" id="error-descripcion"><app-icono nombre="alerta" /> {{ errores['descripcion'] }}</p>
+          }
+        </div>
+
+        <fieldset class="campo">
+          <legend>Estado de conservación</legend>
+          <div class="conservacion" [class.invalido]="errores['conservacion']">
+            @for (opcion of opcionesConservacion; track opcion.valor) {
+              <label class="estado" [class.estado--activo]="estadoConservacion === opcion.valor">
+                <input
+                  type="radio"
+                  name="conservacion"
+                  [id]="'conservacion-' + $index"
+                  [value]="opcion.valor"
+                  [(ngModel)]="estadoConservacion"
+                  [disabled]="guardando"
+                />
+                <span class="estado__cabecera">
+                  <span class="estado__nombre">{{ opcion.valor }}</span>
+                  @if (estadoConservacion === opcion.valor) {
+                    <app-icono nombre="check" tamano="16" />
+                  }
+                </span>
+                <span class="estado__texto">{{ opcion.descripcion }}</span>
+                <span class="estado__nivel" aria-hidden="true">
+                  @for (n of niveles; track n) {
+                    <span class="estado__barra" [class.estado__barra--llena]="n <= opcion.nivel"></span>
+                  }
+                </span>
+              </label>
+            }
+          </div>
+          @if (errores['conservacion']) {
+            <p class="error"><app-icono nombre="alerta" /> {{ errores['conservacion'] }}</p>
+          }
+        </fieldset>
+      </section>
+
+      <section class="seccion" aria-labelledby="sec-precios">
+        <h2 class="seccion__titulo" id="sec-precios"><span class="seccion__num">2</span> Precios</h2>
+
+        <div class="dos-columnas">
+          <div class="campo">
+            <label for="precioSalida">Precio de salida</label>
+            <div class="moneda" [class.invalido]="errores['precioSalida']">
+              <span class="moneda__signo">$</span>
+              <input
+                type="number"
+                id="precioSalida"
+                name="precioSalida"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                [(ngModel)]="precioSalida"
+                [disabled]="guardando"
+                [attr.aria-invalid]="!!errores['precioSalida']"
+              />
+              <span class="moneda__unidad">MXN</span>
+            </div>
+            <p class="ayuda">Con este monto arranca la puja.</p>
+            @if (errores['precioSalida']) {
+              <p class="error"><app-icono nombre="alerta" /> {{ errores['precioSalida'] }}</p>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="incrementoMinimo">Incremento mínimo</label>
+            <div class="moneda" [class.invalido]="errores['incremento']">
+              <span class="moneda__signo">$</span>
+              <input
+                type="number"
+                id="incrementoMinimo"
+                name="incrementoMinimo"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                [(ngModel)]="incrementoMinimo"
+                [disabled]="guardando"
+                [attr.aria-invalid]="!!errores['incremento']"
+              />
+              <span class="moneda__unidad">MXN</span>
+            </div>
+            <p class="ayuda">Lo mínimo que debe subir cada oferta.</p>
+            @if (errores['incremento']) {
+              <p class="error"><app-icono nombre="alerta" /> {{ errores['incremento'] }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="reserva">
+          <label class="interruptor">
+            <input type="checkbox" name="tieneReserva" [(ngModel)]="tieneReserva" [disabled]="guardando" />
+            <span class="interruptor__pista" aria-hidden="true"></span>
+            <span>
+              <strong>Precio de reserva</strong>
+              <span class="ayuda">Si la oferta final no lo alcanza, el lote no se vende.</span>
+            </span>
+          </label>
+
+          @if (tieneReserva) {
+            <div class="campo reserva__campo">
+              <label for="precioReserva">Monto de reserva</label>
+              <div class="moneda" [class.invalido]="errores['reserva']">
+                <span class="moneda__signo">$</span>
+                <input
+                  type="number"
+                  id="precioReserva"
+                  name="precioReserva"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                  [(ngModel)]="precioReserva"
+                  [disabled]="guardando"
+                  [attr.aria-invalid]="!!errores['reserva']"
+                />
+                <span class="moneda__unidad">MXN</span>
+              </div>
+            </div>
+          }
+          @if (errores['reserva']) {
+            <p class="error"><app-icono nombre="alerta" /> {{ errores['reserva'] }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="seccion" aria-labelledby="sec-fotos">
+        <h2 class="seccion__titulo" id="sec-fotos"><span class="seccion__num">3</span> Fotografías</h2>
+        <p class="ayuda seccion__ayuda">Sube imágenes desde tu equipo o pega una URL. La primera es la portada del lote.</p>
+
+        <label
+          class="zona"
+          [class.zona--activa]="arrastrando"
+          (dragover)="$event.preventDefault(); arrastrando = true"
+          (dragleave)="arrastrando = false"
+          (drop)="soltarArchivos($event)"
+        >
+          <input
+            #selectorFotos
+            class="oculto"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            [disabled]="guardando"
+            (change)="agregarArchivos(selectorFotos.files); selectorFotos.value = ''"
+          />
+          <span class="zona__icono"><app-icono nombre="subir" tamano="22" /></span>
+          <span class="zona__texto">
+            <strong>Arrastra tus imágenes aquí</strong> o <span class="zona__enlace">elígelas de tu equipo</span>
+          </span>
+          <span class="ayuda">JPG, PNG o WEBP, hasta 5 MB cada una</span>
+        </label>
+
+        <ul class="fotos">
+          @for (foto of fotos; track $index) {
+            <li class="foto" [class.invalido]="(errores['fotos'] && !esUrlValida(foto.url)) || foto.errorSubida">
+              <div class="foto__miniatura">
+                @if (foto.subiendo) {
+                  <span class="girando girando--oscuro" aria-label="Subiendo imagen"></span>
+                } @else if (esUrlValida(foto.url) && !foto.rota) {
+                  <img [src]="foto.url" [alt]="foto.descripcion || 'Fotografía ' + ($index + 1)" (error)="marcarRota(foto)" />
+                } @else {
+                  <app-icono nombre="imagen" tamano="22" />
+                }
+                @if ($index === 0) {
+                  <span class="foto__portada">Portada</span>
+                }
+              </div>
+              <div class="foto__campos">
+                <div class="url">
+                  <app-icono nombre="enlace" tamano="14" />
+                  <label class="oculto" [for]="'fotoUrl' + $index">URL de la fotografía {{ $index + 1 }}</label>
+                  <input
+                    type="url"
+                    [id]="'fotoUrl' + $index"
+                    [name]="'fotoUrl' + $index"
+                    placeholder="https://... o sube una imagen"
+                    [(ngModel)]="foto.url"
+                    (ngModelChange)="cambiarUrl(foto)"
+                    [disabled]="guardando || !!foto.subiendo"
+                  />
+                </div>
+                <label class="oculto" [for]="'fotoDescripcion' + $index">Descripción de la fotografía {{ $index + 1 }}</label>
+                <input
+                  type="text"
+                  [id]="'fotoDescripcion' + $index"
+                  [name]="'fotoDescripcion' + $index"
+                  placeholder="Ej. Anverso, reverso, detalle"
+                  [(ngModel)]="foto.descripcion"
+                  [disabled]="guardando"
+                />
+                @if (foto.subiendo) {
+                  <p class="ayuda">Subiendo imagen...</p>
+                } @else if (foto.errorSubida) {
+                  <p class="error"><app-icono nombre="alerta" /> {{ foto.errorSubida }}</p>
+                } @else if (foto.rota) {
+                  <p class="ayuda ayuda--alerta">No se pudo cargar una imagen con esta URL.</p>
+                }
+              </div>
+              <div class="foto__acciones">
+                <label class="boton-icono boton-icono--subir" [title]="'Subir imagen para la fotografía ' + ($index + 1)">
+                  <input
+                    #reemplazo
+                    class="oculto"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    [disabled]="guardando || !!foto.subiendo"
+                    (change)="reemplazarArchivo(foto, reemplazo)"
+                    [attr.aria-label]="'Subir imagen desde tu equipo para la fotografía ' + ($index + 1)"
+                  />
+                  <app-icono nombre="subir" tamano="18" />
+                </label>
+                @if (fotos.length > 1) {
+                  <button
+                    type="button"
+                    class="boton-icono boton-icono--quitar"
+                    (click)="eliminarFoto($index)"
+                    [disabled]="guardando || !!foto.subiendo"
+                    [attr.aria-label]="'Quitar fotografía ' + ($index + 1)"
+                    [title]="'Quitar fotografía ' + ($index + 1)"
+                  >
+                    <app-icono nombre="basura" tamano="18" />
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        <button type="button" class="agregar-foto" (click)="agregarFoto()" [disabled]="guardando">
+          <app-icono nombre="enlace" /> Agregar otra por URL
+        </button>
+        @if (errores['fotos']) {
+          <p class="error"><app-icono nombre="alerta" /> {{ errores['fotos'] }}</p>
+        }
+      </section>
+
+      <div class="acciones">
+        <a routerLink="/admin/lotes" class="boton boton--texto">Cancelar</a>
+        <button type="submit" class="boton boton--principal" [disabled]="guardando || subiendoFotos">
+          @if (guardando) {
+            <span class="girando" aria-hidden="true"></span> Guardando...
+          } @else if (subiendoFotos) {
+            <span class="girando" aria-hidden="true"></span> Subiendo fotos...
+          } @else {
+            <app-icono nombre="check" /> Registrar lote
+          }
+        </button>
+      </div>
+    </form>
+
+    <aside class="previa" aria-label="Vista previa del lote">
+      <div class="tarjeta">
+        <div class="tarjeta__foto">
+          @if (portada) {
+            <img [src]="portada.url" alt="" />
+          } @else {
+            <div class="tarjeta__sin-foto">
+              <app-icono nombre="imagen" tamano="28" />
+              <span>Sin portada</span>
+            </div>
+          }
+          <span class="etiqueta etiqueta--flotante">Borrador</span>
+        </div>
+        <div class="tarjeta__cuerpo">
+          @if (estadoConservacion) {
+            <span class="tarjeta__conservacion">{{ estadoConservacion }}</span>
+          }
+          <p class="tarjeta__titulo" [class.tarjeta__titulo--vacio]="!descripcion.trim()">
+            {{ descripcion.trim() || 'La descripción aparecerá aquí' }}
+          </p>
+          <dl class="tarjeta__datos">
+            <div>
+              <dt>Salida</dt>
+              <dd>{{ precioSalida ? (precioSalida | currency:'MXN':'symbol-narrow':'1.0-2') : '—' }}</dd>
+            </div>
+            <div>
+              <dt>Incremento</dt>
+              <dd>{{ incrementoMinimo ? (incrementoMinimo | currency:'MXN':'symbol-narrow':'1.0-2') : '—' }}</dd>
+            </div>
+            <div>
+              <dt>Reserva</dt>
+              <dd>{{ tieneReserva && precioReserva ? (precioReserva | currency:'MXN':'symbol-narrow':'1.0-2') : 'Sin reserva' }}</dd>
+            </div>
+            <div>
+              <dt>Fotos</dt>
+              <dd>{{ fotos.length }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <ol class="pasos">
+        <li class="paso paso--actual"><span class="paso__punto">1</span> Registrar el lote</li>
+        <li class="paso"><span class="paso__punto">2</span> Programar apertura y cierre</li>
+        <li class="paso"><span class="paso__punto">3</span> Se publica en el portal</li>
+      </ol>
+    </aside>
+  </div>
+</div>

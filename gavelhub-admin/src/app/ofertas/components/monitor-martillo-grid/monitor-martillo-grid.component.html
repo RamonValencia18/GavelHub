@@ -2,7 +2,7 @@
   <header class="admin-monitor__header">
     <div class="admin-monitor__title-group">
       <div class="admin-monitor__brand">
-        <span class="admin-monitor__icon">⚖</span>
+        <span class="admin-monitor__icon"><app-icono nombre="mazo" /></span>
         <h2 class="admin-monitor__title">Monitor del Martillero (Subastas en Vivo)</h2>
       </div>
       <p class="admin-monitor__subtitle">
@@ -54,14 +54,14 @@
         </div>
 
         <div class="martillero-card__timer">
-          <span class="martillero-card__timer-icon">⏱</span>
+          <span class="martillero-card__timer-icon"><app-icono nombre="reloj" /></span>
           <span>Cierre programado: {{ lote.fechaHoraCierre | date:'shortTime' }}</span>
         </div>
       </div>
 
       <div class="martillero-card__footer">
         <button type="button" class="martillero-card__action-btn" (click)="abrirHistorial(lote.id)">
-          🔍 Historial Completo / Anular
+          <app-icono nombre="historial" /> Historial Completo / Anular
         </button>
       </div>
     </article>

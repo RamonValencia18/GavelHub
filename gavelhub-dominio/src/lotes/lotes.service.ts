@@ -50,7 +50,6 @@ export class LotesService {
     return this.loteRepo.guardar(datos);
   }
 
-  // Registra un lote nuevo en borrador con sus fotos
   async registrar(dto: CrearLoteDto) {
     const reserva = dto.precioReserva ?? 0;
 
@@ -79,7 +78,6 @@ export class LotesService {
     });
   }
 
-  // Pone fecha de apertura y cierre al lote y lo publica
   async programarSubasta(id: string, dto: ProgramarSubastaDto) {
     const lote = await this.prisma.lote.findUnique({
       where: { id },

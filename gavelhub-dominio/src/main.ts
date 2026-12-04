@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 import { ValidationPipe } from '@nestjs/common/pipes/validation.pipe';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -7,7 +9,9 @@ import { DominioExceptionFilter } from './comun/filtros/dominio.filters';
 import { RespuestaUniformeInterceptor } from './comun/interceptores/respuesta-uniforme.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
  const origenesPermitidos = [
     process.env.FRONTEND_URL || 'http://localhost:5173',

@@ -10,7 +10,10 @@ import {
 } from 'class-validator';
 
 export class FotoLoteDto {
-    @IsUrl({}, { message: 'Cada fotografía debe tener una URL válida.' })
+    @IsUrl(
+        { require_tld: false, protocols: ['http', 'https'] },
+        { message: 'Cada fotografía debe tener una URL válida.' },
+    )
     url!: string;
 
     @IsString()

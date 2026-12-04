@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IconoComponent } from '../../../shared/icono/icono.component';
 import { finalize } from 'rxjs/operators';
 import { AdminLotesService } from '../../services/admin-lotes.service';
 import { LoteAdmin, OfertaResumen, ResultadoCierreLote } from '../../models/lote-admin.model';
@@ -7,7 +8,7 @@ import { LoteAdmin, OfertaResumen, ResultadoCierreLote } from '../../models/lote
 @Component({
     selector: 'app-lote-cerrar-modal',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, IconoComponent],
     templateUrl: './lote-cerrar-modal.component.html',
     styleUrls: ['./lote-cerrar-modal.component.css'],
 })

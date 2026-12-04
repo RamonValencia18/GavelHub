@@ -7,7 +7,6 @@ import { EstadoLote, Lote, LoteMedia } from '../dominio/entidades';
 export class PrismaLoteRepository implements LoteRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Lista los lotes para el portal, sin los borradores
   async listar(): Promise<Lote[]> {
     return this.prisma.lote.findMany({
       where: { estado: { not: 'BORRADOR' } },
@@ -16,7 +15,6 @@ export class PrismaLoteRepository implements LoteRepository {
     });
   }
 
-  // Lista todos los lotes para el admin, incluidos los borradores
   async listarTodos(): Promise<Lote[]> {
     return this.prisma.lote.findMany({
       include: { mediaList: true, ofertas: true },

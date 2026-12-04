@@ -3,7 +3,7 @@
     <header class="header-card">
         <div class="header-card__info">
             <div class="header-card__brand">
-                <span class="header-card__icon">⚖</span>
+                <span class="header-card__icon"><app-icono nombre="mazo" /></span>
                 <h1 class="header-card__title">Control de Lotes y Adjudicaciones</h1>
             </div>
             <p class="header-card__subtitle">
@@ -23,13 +23,13 @@
     <!-- Banner de confirmación después de cerrar un lote -->
     <div *ngIf="avisoOperacion" class="alert-success" role="status">
         <span><strong>Confirmación:</strong> {{ avisoOperacion }}</span>
-        <button type="button" class="btn-close-inline" (click)="avisoOperacion = null">✕</button>
+        <button type="button" class="btn-close-inline" (click)="avisoOperacion = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
     </div>
 
     <!-- Barra de filtros integrada al estilo crema -->
     <section class="filter-bar" aria-label="Filtros de lotes">
         <div class="filter-bar__search">
-            <span class="filter-bar__icon">🔍</span>
+            <span class="filter-bar__icon"><app-icono nombre="buscar" /></span>
             <input id="buscar-lote" type="text" [(ngModel)]="busqueda"
                 placeholder="Buscar lote por descripción o espécimen..." />
         </div>
@@ -54,13 +54,13 @@
 
     <!-- 2. ERROR -->
     <div *ngIf="!cargando && error" class="state-card state-card--error" role="alert">
-        <p><strong>⚠ Error de conexión:</strong> {{ error }}</p>
+        <p><strong><app-icono nombre="alerta" /> Error de conexión:</strong> {{ error }}</p>
         <button type="button" class="btn-navy btn-inline" (click)="cargarLotes()">Reintentar</button>
     </div>
 
     <!-- 3. VACÍA -->
     <div *ngIf="!cargando && !error && lotesFiltrados.length === 0" class="state-card">
-        <p>🔍 No se encontraron lotes que coincidan con los criterios seleccionados.</p>
+        <p><app-icono nombre="buscar" /> No se encontraron lotes que coincidan con los criterios seleccionados.</p>
     </div>
 
     <!-- 4. GRID DE TARJETAS DE LOTES -->
@@ -76,7 +76,7 @@
             <h2 class="lote-card__title">{{ lote.descripcion }}</h2>
 
             <div *ngIf="lote.motivoRetiro" class="motivo-box">
-                <strong>⚠ Motivo de retiro:</strong> {{ lote.motivoRetiro }}
+                <strong><app-icono nombre="alerta" /> Motivo de retiro:</strong> {{ lote.motivoRetiro }}
             </div>
 
             <div class="metrics-row">
@@ -103,7 +103,7 @@
             </div>
 
             <div class="lote-card__meta">
-                <span>⏱ Cierre programado: {{ lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
+                <span><app-icono nombre="reloj" /> Cierre programado: {{ lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
                 <span>Salida: MX${{ lote.precioSalida | number:'1.0-0' }}</span>
             </div>
 
@@ -111,12 +111,13 @@
 
             <div class="lote-card__actions">
                 <a [routerLink]="['/admin/lotes', lote.id, 'gestionar']" class="btn-navy">
-                    {{ puedeEditarORetirar(lote) ? '🔍 Editar / Retirar' : '🔍 Ver Ficha del Lote' }}
+                    <app-icono [nombre]="puedeEditarORetirar(lote) ? 'lapiz' : 'ojo'" />
+                    {{ puedeEditarORetirar(lote) ? 'Editar / Retirar' : 'Ver Ficha del Lote' }}
                 </a>
 
                 <button *ngIf="puedeCerrar(lote)" type="button" class="btn-gold-outline"
                     (click)="abrirModalCierre(lote)">
-                    ⚖ Cerrar y Declarar
+                    <app-icono nombre="mazo" /> Cerrar y Declarar
                 </button>
             </div>
         </article>

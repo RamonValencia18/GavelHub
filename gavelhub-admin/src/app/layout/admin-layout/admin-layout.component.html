@@ -1,0 +1,71 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="panel">
+    <aside class="menu">
+        <div class="marca">
+            <div class="marca__icono">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10" />
+                    <path d="m16 16 6-6" />
+                    <path d="m8 8 6-6" />
+                    <path d="m9 7 8 8" />
+                    <path d="m21 11-8-8" />
+                </svg>
+            </div>
+            <div>
+                <div class="marca__nombre">GavelHub</div>
+                <div class="marca__sub">Panel administrativo</div>
+            </div>
+        </div>
+
+        <a routerLink="/admin/lotes/agregar" class="menu__accion">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            Registrar lote
+        </a>
+
+        <nav class="menu__nav" aria-label="Secciones del panel">
+            <a routerLink="/admin/lotes" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+                    <path d="m3 8 9 5 9-5" />
+                    <path d="M12 13v8" />
+                </svg>
+                Lotes
+            </a>
+            <a routerLink="/admin/monitor" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                Monitor en vivo
+                <span class="menu__vivo" aria-hidden="true"></span>
+            </a>
+        </nav>
+
+        <div class="usuario">
+            <div class="usuario__avatar" aria-hidden="true">A</div>
+            <div class="usuario__datos">
+                <div class="usuario__rol">Administrador</div>
+                <div class="usuario__correo" [title]="correo">{{ correo }}</div>
+            </div>
+            <button type="button" class="usuario__salir" (click)="cerrarSesion()" aria-label="Cerrar sesión"
+                title="Cerrar sesión">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <path d="m16 17 5-5-5-5" />
+                    <path d="M21 12H9" />
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <main id="contenido" class="contenido" tabindex="-1">
+        <router-outlet />
+    </main>
+</div>

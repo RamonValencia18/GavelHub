@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IconoComponent } from '../../../shared/icono/icono.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/operators';
@@ -14,7 +15,7 @@ interface FotoFormItem {
 @Component({
     selector: 'app-lote-editar-retirar',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterModule],
+    imports: [CommonModule, FormsModule, RouterModule, IconoComponent],
     templateUrl: './lote-editar-retirar.component.html',
     styleUrls: ['./lote-editar-retirar.component.css'],
 })

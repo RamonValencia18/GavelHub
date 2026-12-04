@@ -1,6 +1,6 @@
 <div class="lote-form-page">
     <nav class="breadcrumb">
-        <a routerLink="/admin/lotes">← Volver a Control de Lotes</a>
+        <a routerLink="/admin/lotes"><app-icono nombre="flecha-izquierda" /> Volver a Control de Lotes</a>
         <span>/</span>
         <span>Expediente #{{ loteId.slice(0, 6) }}</span>
     </nav>
@@ -12,7 +12,7 @@
 
     <!-- 2. NO ENCONTRADO -->
     <div *ngIf="!cargando && noEncontrado" class="state-card state-card--error">
-        <h2>🔍 Lote no encontrado (404)</h2>
+        <h2><app-icono nombre="buscar" /> Lote no encontrado (404)</h2>
         <p>El identificador especificado no corresponde a ningún lote registrado.</p>
         <button type="button" class="btn-navy btn-inline" (click)="volverAlListado()">
             Volver al listado de lotes
@@ -21,7 +21,7 @@
 
     <!-- 3. ERROR DE CONEXIÓN -->
     <div *ngIf="!cargando && errorCarga" class="state-card state-card--error">
-        <h2>⚠ Error al consultar el lote</h2>
+        <h2><app-icono nombre="alerta" /> Error al consultar el lote</h2>
         <p>{{ errorCarga }}</p>
         <button type="button" class="btn-navy btn-inline" (click)="cargarLote()">Reintentar</button>
     </div>
@@ -30,7 +30,7 @@
     <div *ngIf="!cargando && !noEncontrado && !errorCarga && lote">
         <header class="header-card">
             <div>
-                <span class="kicker">⚖ EDICIÓN Y RETIRO DE LOTE</span>
+                <span class="kicker"><app-icono nombre="mazo" /> EDICIÓN Y RETIRO DE LOTE</span>
                 <h1 class="header-title">Gestionar Lote #{{ lote.id.slice(0, 6) }}</h1>
             </div>
             <span class="badge" [ngClass]="'badge--' + lote.estado.toLowerCase()">
@@ -43,12 +43,12 @@
         </div>
 
         <div *ngIf="errorOperacion" class="alert-danger" role="alert">
-            <strong>⚠ Operación rechazada:</strong> {{ errorOperacion }}
+            <strong><app-icono nombre="alerta" /> Operación rechazada:</strong> {{ errorOperacion }}
         </div>
 
         <!-- Aviso de regla de negocio si ya existen ofertas -->
         <div *ngIf="tieneOfertas && !estaFinalizadoORetirado" class="rule-banner">
-            <strong>⚠ Regla de integridad activa ({{ totalOfertasActivas }} ofertas registradas):</strong>
+            <strong><app-icono nombre="alerta" /> Regla de integridad activa ({{ totalOfertasActivas }} ofertas registradas):</strong>
             <p>
                 Este lote ya recibió pujas de participantes. Por transparencia de la subasta,
                 la descripción y las fotografías están bloqueadas. Si existe una causa justificada,
@@ -70,7 +70,7 @@
                         <textarea id="desc-lote" name="descripcion" rows="4" [(ngModel)]="descripcion"
                             [disabled]="!puedeEditar || guardandoEdicion"></textarea>
                         <div *ngIf="erroresEdicion.descripcion" class="field-error">
-                            ⚠ {{ erroresEdicion.descripcion }}
+                            <app-icono nombre="alerta" /> {{ erroresEdicion.descripcion }}
                         </div>
                     </div>
 
@@ -88,13 +88,13 @@
                             <input type="text" [name]="'foto-desc-' + i" [(ngModel)]="foto.descripcion"
                                 placeholder="Ej. Anverso / Detalle" [disabled]="!puedeEditar || guardandoEdicion" />
                             <button *ngIf="puedeEditar && fotos.length > 1" type="button"
-                                class="btn-sm btn-danger-outline" (click)="eliminarFoto(i)">
-                                ✕
+                                class="btn-sm btn-danger-outline" (click)="eliminarFoto(i)" aria-label="Eliminar fotografía">
+                                <app-icono nombre="cerrar" />
                             </button>
                         </div>
 
                         <div *ngIf="erroresEdicion.fotos" class="field-error">
-                            ⚠ {{ erroresEdicion.fotos }}
+                            <app-icono nombre="alerta" /> {{ erroresEdicion.fotos }}
                         </div>
                     </div>
 
@@ -133,7 +133,7 @@
                             placeholder="Ej. El consignatario solicitó el retiro por dictamen pericial pendiente."
                             [disabled]="retirando"></textarea>
                         <div *ngIf="errorMotivo" class="field-error">
-                            ⚠ {{ errorMotivo }}
+                            <app-icono nombre="alerta" /> {{ errorMotivo }}
                         </div>
                     </div>
 
@@ -150,8 +150,8 @@
     <div *ngIf="mostrarConfirmacionRetiro" class="modal-backdrop">
         <div class="modal-card" role="dialog" aria-modal="true">
             <div class="modal-header-row">
-                <h3>⚠ Confirmar Retiro Irreversible del Lote</h3>
-                <button type="button" class="btn-close-modal" (click)="mostrarConfirmacionRetiro = false">✕</button>
+                <h3><app-icono nombre="alerta" /> Confirmar Retiro Irreversible del Lote</h3>
+                <button type="button" class="btn-close-modal" (click)="mostrarConfirmacionRetiro = false" aria-label="Cerrar"><app-icono nombre="cerrar" /></button>
             </div>
             <p>
                 Está a punto de retirar el lote <strong>{{ lote?.descripcion }}</strong>.

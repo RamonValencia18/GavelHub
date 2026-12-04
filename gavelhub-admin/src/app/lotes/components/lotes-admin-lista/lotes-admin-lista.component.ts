@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IconoComponent } from '../../../shared/icono/icono.component';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/operators';
@@ -10,7 +11,7 @@ import { LoteCerrarModalComponent } from '../lote-cerrar-modal/lote-cerrar-modal
 @Component({
     selector: 'app-lotes-admin-lista',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterModule, LoteCerrarModalComponent],
+    imports: [CommonModule, FormsModule, RouterModule, LoteCerrarModalComponent, IconoComponent],
     templateUrl: './lotes-admin-lista.component.html',
     styleUrls: ['./lotes-admin-lista.component.css'],
 })

@@ -8,6 +8,8 @@ import {
     LoteAdmin,
     ResultadoCierreLote,
     RetirarLotePayload,
+    CrearLotePayload,
+    ProgramarSubastaPayload
 } from '../models/lote-admin.model';
 
 @Injectable({
@@ -22,7 +24,7 @@ export class AdminLotesService {
      * Obtiene el listado completo de lotes para gestión administrativa.
      */
     listarLotes(): Observable<LoteAdmin[]> {
-        return this.http.get<any>(this.apiUrl).pipe(
+        return this.http.get<any>(`${this.apiUrl}/admin/todos`).pipe(
             map((res) => {
                 if (Array.isArray(res)) return res;
                 if (Array.isArray(res?.datos)) return res.datos;
@@ -99,6 +101,33 @@ export class AdminLotesService {
 
         return throwError(
             () => new Error('La operación fue rechazada por una regla de negocio del servidor.')
+        );
+    }
+    //Registrar un nuevo lote en borrador
+    crearLote(payload: CrearLotePayload): Observable<LoteAdmin> {
+        return this.http.post<any>(this.apiUrl, payload).pipe(
+            map((res) => (res?.datos ? res.datos : res)),
+            catchError((err) => this.manejarError(err))
+        );
+    }
+
+    subirImagen(archivo: File): Observable<string> {
+        const datos = new FormData();
+        datos.append('imagen', archivo);
+        return this.http.post<any>(`${this.apiUrl}/imagenes`, datos).pipe(
+            map((res) => (res?.datos ? res.datos : res).url as string),
+            catchError((err: HttpErrorResponse) =>
+                err.status === 413
+                    ? throwError(() => new Error('La imagen pesa más de 5 MB.'))
+                    : this.manejarError(err)
+            )
+        );
+    }
+    //pone las fechas de la subaste y publica el lote
+    programarSubasta(id: string, payload: ProgramarSubastaPayload): Observable<LoteAdmin> {
+        return this.http.patch<any>(`${this.apiUrl}/${id}/programar`, payload).pipe(
+            map((res) => (res?.datos ? res.datos : res)),
+            catchError((err) => this.manejarError(err))
         );
     }
 }

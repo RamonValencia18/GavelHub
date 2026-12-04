@@ -11,8 +11,14 @@ import {
   ParseUUIDPipe,
   HttpCode,
   Res,
+  Req,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Request, Response } from 'express';
+import { opcionesSubidaImagen, type ArchivoSubido } from './subida-imagenes';
 import { LotesService } from './lotes.service';
 import { OfertasService } from '../ofertas/ofertas.service';
 import { CrearLoteDto } from './dto/crear-lote.dto';
@@ -77,7 +83,7 @@ export class LotesController {
       }),
     );
   }
-  // Lista todos los lotes para el admin (debe ir antes de ':id')
+  // Debe ir antes de ':id' porque Nest revisa las rutas en orden
   @Get('admin/todos')
   @Autenticado(Rol.ADMIN)
   listarTodosAdmin() {
@@ -93,14 +99,26 @@ export class LotesController {
     return lote;
   }
 
-  // Registra un lote nuevo en borrador
   @Post()
   @Autenticado(Rol.ADMIN)
   registrar(@Body() dto: CrearLoteDto) {
     return this.lotesService.registrar(dto);
   }
 
-  // Programa las fechas de la subasta y publica el lote
+  @Post('imagenes')
+  @Autenticado(Rol.ADMIN)
+  @UseInterceptors(FileInterceptor('imagen', opcionesSubidaImagen))
+  subirImagen(
+    @UploadedFile() archivo: ArchivoSubido | undefined,
+    @Req() req: Request,
+  ) {
+    if (!archivo) {
+      throw new BadRequestException('Selecciona una imagen JPG, PNG o WEBP de hasta 5 MB.');
+    }
+    const base = process.env.API_URL ?? `${req.protocol}://${req.get('host')}`;
+    return { url: `${base}/uploads/lotes/${archivo.filename}` };
+  }
+
   @Patch(':id/programar')
   @Autenticado(Rol.ADMIN)
   programarSubasta(
