@@ -35,6 +35,7 @@ import { UsuarioActual } from '../auth/decoradores/usuario-actual.decorator';
 import { Rol } from '../auth/dominio/usuario';
 import { EditarLoteDto } from './dto/editar-lote.dto';
 import { RetirarLoteDto } from './dto/retirar-lote.dto';
+import { ProgramarSubastaDto } from './dto/programar-subasta.dto';
 @Controller('lotes')
 export class LotesController {
   constructor(
@@ -76,6 +77,13 @@ export class LotesController {
       }),
     );
   }
+  // Lista todos los lotes para el admin (debe ir antes de ':id')
+  @Get('admin/todos')
+  @Autenticado(Rol.ADMIN)
+  listarTodosAdmin() {
+    return this.lotesService.listarTodos();
+  }
+
   @Get(':id')
   async buscarPorId(@Param('id', ParseUUIDPipe) id: string) {
     const lote = await this.lotesService.buscarPorId(id);
@@ -85,10 +93,21 @@ export class LotesController {
     return lote;
   }
 
+  // Registra un lote nuevo en borrador
   @Post()
   @Autenticado(Rol.ADMIN)
-  crear(@Body() dto: CrearLoteDto) {
-    return this.lotesService.crear(dto);
+  registrar(@Body() dto: CrearLoteDto) {
+    return this.lotesService.registrar(dto);
+  }
+
+  // Programa las fechas de la subasta y publica el lote
+  @Patch(':id/programar')
+  @Autenticado(Rol.ADMIN)
+  programarSubasta(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ProgramarSubastaDto,
+  ) {
+    return this.lotesService.programarSubasta(id, dto);
   }
 
   @Patch(':id/estado')

@@ -1,4 +1,5 @@
 export const ESTADO_LOTE = [
+  'BORRADOR',
   'PUBLICADO',
   'ABIERTO',
   'CERRADO',
@@ -9,12 +10,14 @@ export type EstadoLote = (typeof ESTADO_LOTE)[number];
 export interface Lote {
   id: string;
   descripcion: string;
+  estadoConservacion: string | null;
   estado: EstadoLote;
   precioSalida: number;
   incrementoMinimo: number;
   precioReserva: number;
-  fechaHoraApertura: Date;
-  fechaHoraCierre: Date;
+  fechaHoraApertura: Date | null;
+  fechaHoraCierre: Date | null;
+  mediaList?: LoteMedia[];
 }
 
 export interface LoteMedia {

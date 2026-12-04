@@ -16,10 +16,11 @@ export interface ResultadoPaginado<T> {
 
 export interface LoteRepository {
   listar(): Promise<Lote[]>;
+  listarTodos(): Promise<Lote[]>;
   listarPaginado(filtros: FiltrosConsultaLotes): Promise<ResultadoPaginado<Lote>>;
   buscarPorEstado(estado: Lote['estado']): Promise<Lote[]>;
   buscarPorId(id: string): Promise<Lote | null>;
-  guardar(lote: Omit<Lote, 'id'>): Promise<Lote>;
+  guardar(lote: Omit<Lote, 'id' | 'mediaList'>): Promise<Lote>;
   actualizarEstado(id: string, estado: Lote['estado']): Promise<Lote | null>;
   buscarImagenesPorLote(loteId: string): Promise<LoteMedia[]>;
   guardarImagenes(media: Omit<LoteMedia, 'id'>): Promise<LoteMedia>;

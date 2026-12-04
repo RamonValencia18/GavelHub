@@ -1,22 +1,28 @@
 import { Type } from 'class-transformer';
 import {
-  IsDate,
-  IsIn,
+  ArrayMinSize,
+  IsArray,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   Min,
+  MinLength,
+  ValidateNested,
 } from 'class-validator';
-import { ESTADO_LOTE, type EstadoLote } from '../dominio/entidades';
+import { FotoLoteDto } from './editar-lote.dto';
 
 export class CrearLoteDto {
   @IsString()
-  @IsNotEmpty()
+  @MinLength(10, {
+    message: 'La descripción debe contener al menos 10 caracteres.',
+  })
   descripcion!: string;
 
-  @IsIn(ESTADO_LOTE)
-  estado!: EstadoLote;
+  @IsString()
+  @IsNotEmpty({ message: 'Indica el estado de conservación de la pieza.' })
+  estadoConservacion!: string;
 
   @IsNumber()
   @Min(0)
@@ -26,15 +32,14 @@ export class CrearLoteDto {
   @IsPositive()
   incrementoMinimo!: number;
 
+  @IsOptional()
   @IsNumber()
   @Min(0)
-  precioReserva!: number;
+  precioReserva?: number;
 
-  @Type(() => Date)
-  @IsDate()
-  fechaHoraApertura!: Date;
-
-  @Type(() => Date)
-  @IsDate()
-  fechaHoraCierre!: Date;
+  @IsArray()
+  @ArrayMinSize(1, { message: 'El lote debe tener al menos una fotografía.' })
+  @ValidateNested({ each: true })
+  @Type(() => FotoLoteDto)
+  mediaList!: FotoLoteDto[];
 }

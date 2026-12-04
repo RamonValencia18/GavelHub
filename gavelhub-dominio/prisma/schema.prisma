@@ -33,6 +33,7 @@ enum EstadoLote {
   ABIERTO
   CERRADO
   RETIRADO
+  BORRADOR
 }
 
 enum EstadoOferta {
@@ -77,12 +78,13 @@ model Venta {
 model Lote {
   id                 String     @id @default(uuid())
   descripcion        String
+  estadoConservacion String?
   estado             EstadoLote
   precioSalida       Float      // double en UML
   incrementoMinimo   Float      // double en UML
   precioReserva      Float      // double en UML
-  fechaHoraApertura  DateTime
-  fechaHoraCierre    DateTime
+  fechaHoraApertura  DateTime?
+  fechaHoraCierre    DateTime?
 
   // Relaciones
   usuarioId String?

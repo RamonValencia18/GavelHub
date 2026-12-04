@@ -7,7 +7,17 @@ import { EstadoLote, Lote, LoteMedia } from '../dominio/entidades';
 export class PrismaLoteRepository implements LoteRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Lista los lotes para el portal, sin los borradores
   async listar(): Promise<Lote[]> {
+    return this.prisma.lote.findMany({
+      where: { estado: { not: 'BORRADOR' } },
+      include: { mediaList: true, ofertas: true },
+      orderBy: { fechaHoraCierre: 'asc' },
+    });
+  }
+
+  // Lista todos los lotes para el admin, incluidos los borradores
+  async listarTodos(): Promise<Lote[]> {
     return this.prisma.lote.findMany({
       include: { mediaList: true, ofertas: true },
       orderBy: { fechaHoraCierre: 'asc' },
@@ -31,8 +41,8 @@ export class PrismaLoteRepository implements LoteRepository {
     const { estado, busqueda, pagina = 1, limite = 10 } = filtros;
     const skip = (pagina - 1) * limite;
 
-    const where: any = {};
-    if (estado) {
+    const where: any = { estado: { not: 'BORRADOR' } };
+    if (estado && estado !== 'BORRADOR') {
       where.estado = estado;
     }
     if (busqueda) {
@@ -74,7 +84,7 @@ export class PrismaLoteRepository implements LoteRepository {
     });
   }
 
-  async guardar(lote: Omit<Lote, 'id'>): Promise<Lote> {
+  async guardar(lote: Omit<Lote, 'id' | 'mediaList'>): Promise<Lote> {
     return this.prisma.lote.create({ data: lote });
   }
 

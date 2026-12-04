@@ -1,4 +1,10 @@
-import { Inject, Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type {
   LoteRepository,
   FiltrosConsultaLotes,
@@ -8,6 +14,7 @@ import { LOTE_REPOSITORY } from './lotes.tokens';
 import { Lote, LoteMedia } from './dominio/entidades';
 import { CrearLoteDto } from './dto/crear-lote.dto';
 import { EditarLoteDto } from './dto/editar-lote.dto';
+import { ProgramarSubastaDto } from './dto/programar-subasta.dto';
 import { EstadoLote } from './dominio/entidades';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -23,6 +30,10 @@ export class LotesService {
     return this.loteRepo.listar();
   }
 
+  listarTodos(): Promise<Lote[]> {
+    return this.loteRepo.listarTodos();
+  }
+
   listarPaginado(filtros: FiltrosConsultaLotes): Promise<ResultadoPaginado<Lote>> {
     return this.loteRepo.listarPaginado(filtros);
   }
@@ -35,8 +46,84 @@ export class LotesService {
     return this.loteRepo.buscarPorId(id);
   }
 
-  crear(datos: Omit<Lote, 'id'>): Promise<Lote> {
+  crear(datos: Omit<Lote, 'id' | 'mediaList'>): Promise<Lote> {
     return this.loteRepo.guardar(datos);
+  }
+
+  // Registra un lote nuevo en borrador con sus fotos
+  async registrar(dto: CrearLoteDto) {
+    const reserva = dto.precioReserva ?? 0;
+
+    if (reserva > 0 && reserva < dto.precioSalida) {
+      throw new BadRequestException(
+        'El precio de reserva no puede ser menor que el precio de salida.',
+      );
+    }
+
+    return this.prisma.lote.create({
+      data: {
+        descripcion: dto.descripcion.trim(),
+        estadoConservacion: dto.estadoConservacion.trim(),
+        precioSalida: dto.precioSalida,
+        incrementoMinimo: dto.incrementoMinimo,
+        precioReserva: reserva,
+        estado: 'BORRADOR',
+        mediaList: {
+          create: dto.mediaList.map((m) => ({
+            url: m.url,
+            descripcion: m.descripcion || 'Fotografía de catálogo',
+          })),
+        },
+      },
+      include: { mediaList: true },
+    });
+  }
+
+  // Pone fecha de apertura y cierre al lote y lo publica
+  async programarSubasta(id: string, dto: ProgramarSubastaDto) {
+    const lote = await this.prisma.lote.findUnique({
+      where: { id },
+      include: { ofertas: true },
+    });
+
+    if (!lote) {
+      throw new NotFoundException(`Lote con ID ${id} no encontrado.`);
+    }
+
+    const ahora = new Date();
+    const yaAbrio =
+      !!lote.fechaHoraApertura && lote.fechaHoraApertura <= ahora;
+    const sePuedeProgramar =
+      lote.estado === 'BORRADOR' ||
+      (lote.estado === 'PUBLICADO' && !yaAbrio && lote.ofertas.length === 0);
+
+    if (!sePuedeProgramar) {
+      throw new ConflictException(
+        `No se puede programar un lote en estado ${lote.estado} que ya abrió o tiene ofertas.`,
+      );
+    }
+
+    if (dto.fechaHoraApertura <= ahora) {
+      throw new BadRequestException(
+        'La apertura debe ser una fecha y hora futura.',
+      );
+    }
+
+    if (dto.fechaHoraCierre <= dto.fechaHoraApertura) {
+      throw new BadRequestException(
+        'El cierre debe ser posterior a la apertura.',
+      );
+    }
+
+    return this.prisma.lote.update({
+      where: { id },
+      data: {
+        fechaHoraApertura: dto.fechaHoraApertura,
+        fechaHoraCierre: dto.fechaHoraCierre,
+        estado: 'PUBLICADO',
+      },
+      include: { mediaList: true, ofertas: true },
+    });
   }
 
   actualizarEstado(id: string, estado: Lote['estado']): Promise<Lote | null> {

@@ -1,4 +1,5 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { VentasModule } from './ventas/ventas.module';
@@ -11,6 +12,7 @@ import { LoggingMiddleware } from './comun/middleware/logging.middleware';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     PrismaModule,
     LotesModule,
     OfertasModule,

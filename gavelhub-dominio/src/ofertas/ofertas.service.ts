@@ -50,7 +50,7 @@ export class OfertasService {
       throw new LoteNoAbiertoError(loteId);
     }
     const ahora = new Date();
-    if (ahora < lote.fechaHoraApertura || ahora > lote.fechaHoraCierre) {
+    if (!lote.fechaHoraApertura || !lote.fechaHoraCierre || ahora < lote.fechaHoraApertura || ahora > lote.fechaHoraCierre) {
       throw new FueraDePeriodoError(loteId, 'FUERA_DE_PERIODO');
     }
 
