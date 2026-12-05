@@ -79,7 +79,7 @@ La contraseñas para ambos es:
 
 ## Ejecutar panel admnistrativo
 
-1. Abrir la carpete del proyecto con cd gavelhub-admin
+1. Abrir la carpeta del proyecto con cd gavelhub-admin
 2. corre el comando npm install
 3. luego ejecuta el comando ng serve
 
