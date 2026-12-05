@@ -84,6 +84,12 @@ export class LotesController {
     );
   }
   // Debe ir antes de ':id' porque Nest revisa las rutas en orden
+  @Get('admin/resumen')
+  @Autenticado(Rol.ADMIN)
+  obtenerResumen() {
+    return this.lotesService.resumen();
+  }
+
   @Get('admin/todos')
   @Autenticado(Rol.ADMIN)
   listarTodosAdmin() {

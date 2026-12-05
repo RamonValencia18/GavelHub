@@ -19,11 +19,11 @@ export class AdminOfertasService {
     );
   }
   obtenerHistorialAuditable(loteId: string): Observable<OfertaAuditable[]> {
-    return this.http.get<any>(`${this.apiUrl}/lotes/${loteId}/ofertas`).pipe(
+    return this.http.get<any>(`${this.apiUrl}/lotes/${loteId}/ofertas/auditoria`).pipe(
       map(res => Array.isArray(res) ? res : (res?.datos || []))
     );
   }
-  anularOferta(loteId: string, ofertaId: string): Observable<void> {
-    return this.http.patch<void>(`${this.apiUrl}/lotes/${loteId}/ofertas/${ofertaId}/anular`, {});
+  anularOferta(loteId: string, ofertaId: string, motivo: string): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/lotes/${loteId}/ofertas/${ofertaId}/anular`, { motivo });
   }
 }

@@ -30,13 +30,13 @@
     <section class="filter-bar" aria-label="Filtros de lotes">
         <div class="filter-bar__search">
             <span class="filter-bar__icon"><app-icono nombre="buscar" /></span>
-            <input id="buscar-lote" type="text" [(ngModel)]="busqueda"
+            <input id="buscar-lote" type="text" [(ngModel)]="busqueda" (ngModelChange)="pagina = 1"
                 placeholder="Buscar lote por descripción o espécimen..." />
         </div>
 
         <div class="filter-bar__status">
             <label for="filtro-estado">ESTADO:</label>
-            <select id="filtro-estado" [(ngModel)]="filtroEstado">
+            <select id="filtro-estado" [(ngModel)]="filtroEstado" (ngModelChange)="pagina = 1">
                 <option value="TODOS">Todos los estados</option>
                 <option value="BORRADOR">Borrador</option>
                 <option value="PUBLICADO">Publicado</option>
@@ -65,7 +65,7 @@
 
     <!-- 4. GRID DE TARJETAS DE LOTES -->
     <div *ngIf="!cargando && !error && lotesFiltrados.length > 0" class="lotes-grid">
-        <article *ngFor="let lote of lotesFiltrados" class="lote-card">
+        <article *ngFor="let lote of paginaActual" class="lote-card">
             <div class="lote-card__top">
                 <span class="badge" [ngClass]="'badge--' + lote.estado.toLowerCase()">
                     {{ lote.estado === 'ABIERTO' ? 'EN CURSO' : lote.estado }}
@@ -103,7 +103,11 @@
             </div>
 
             <div class="lote-card__meta">
-                <span><app-icono nombre="reloj" /> Cierre programado: {{ lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
+                @if (lote.fechaHoraCierre) {
+                    <span><app-icono nombre="reloj" /> Cierre programado: {{ lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
+                } @else {
+                    <span><app-icono nombre="reloj" /> Subasta sin programar</span>
+                }
                 <span>Salida: MX${{ lote.precioSalida | number:'1.0-0' }}</span>
             </div>
 
@@ -115,13 +119,29 @@
                     {{ puedeEditarORetirar(lote) ? 'Editar / Retirar' : 'Ver Ficha del Lote' }}
                 </a>
 
+                @if (puedeProgramar(lote)) {
+                    <a [routerLink]="['/admin/lotes', lote.id, 'programar']" class="btn-gold-outline">
+                        <app-icono nombre="reloj" /> {{ lote.estado === 'BORRADOR' ? 'Programar subasta' : 'Reprogramar' }}
+                    </a>
+                }
+
                 <button *ngIf="puedeCerrar(lote)" type="button" class="btn-gold-outline"
                     (click)="abrirModalCierre(lote)">
                     <app-icono nombre="mazo" /> Cerrar y Declarar
                 </button>
+
+                @if (tieneHistorial(lote)) {
+                    <a routerLink="/admin/ofertas" [queryParams]="{ lote: lote.id }" class="btn-gold-outline">
+                        <app-icono nombre="historial" /> Ofertas
+                    </a>
+                }
             </div>
         </article>
     </div>
+
+    @if (!cargando && !error && lotesFiltrados.length > porPagina) {
+        <app-paginador class="paginador-lotes" [total]="lotesFiltrados.length" [pagina]="pagina" [porPagina]="porPagina" (cambiar)="pagina = $event" />
+    }
 
     <!-- Modal de Cierre y Declaración de Resultado -->
     <app-lote-cerrar-modal *ngIf="loteParaCerrar" [lote]="loteParaCerrar" (cerrar)="loteParaCerrar = null"

@@ -15,7 +15,6 @@ import { CrearVentaDto } from './dto/crear-venta.dto';
 import { ActualizarPagoDto } from './dto/actualizar-pago.dto';
 import { LoteNoEncontradoError } from '../lotes/dominio/errores';
 import { VentaExistenteError } from './dominio/errores';
-import { VentaNoEncontradaError } from './dominio/errores';
 import { Autenticado } from 'src/auth/decoradores/autenticado.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { Rol } from 'src/auth/dominio/usuario';
@@ -25,6 +24,12 @@ import { UsuarioActual } from 'src/auth/decoradores/usuario-actual.decorator';
 @Autenticado()
 export class VentasController {
   constructor(private readonly servicio: VentasService) {}
+
+  @Get()
+  @Autenticado(Rol.ADMIN)
+  listarParaAdmin() {
+    return this.servicio.listarParaAdmin();
+  }
 
   @Get('mis-lotes')
   listarMisLotes(@UsuarioActual('sub') usuarioId: string) {
@@ -62,17 +67,23 @@ export class VentasController {
 
   @Patch(':id/pago')
   @Roles(Rol.ADMIN)
-  async actualizarPago(
+  actualizarPago(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActualizarPagoDto,
   ) {
-    try {
-      return await this.servicio.actualizarEstadoPago(id, dto.estadoPago);
-    } catch (error) {
-      if (error instanceof VentaNoEncontradaError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+    return this.servicio.actualizarEstadoPago(id, dto.estadoPago);
+  }
+
+  @Patch(':id/entrega')
+  @Roles(Rol.ADMIN)
+  registrarEntrega(@Param('id', ParseUUIDPipe) id: string) {
+    return this.servicio.registrarEntrega(id);
+  }
+
+  @Post(':id/reasignar')
+  @HttpCode(200)
+  @Roles(Rol.ADMIN)
+  ofrecerASiguiente(@Param('id', ParseUUIDPipe) id: string) {
+    return this.servicio.ofrecerASiguiente(id);
   }
 }

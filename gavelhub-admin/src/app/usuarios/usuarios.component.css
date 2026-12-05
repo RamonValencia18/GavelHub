@@ -1,0 +1,10 @@
+.motivo {
+    display: block;
+    max-width: 260px;
+    margin-top: 4px;
+}
+
+.incumplido {
+    font-weight: 700;
+    color: var(--rojo);
+}

@@ -1,15 +1,11 @@
 import { inject } from '@angular/core';
-import { Router, CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
+import { borrarSesion, esAdministrador } from '../shared/sesion';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const router = inject(Router);
-  const token = localStorage.getItem('gavelhub_admin_token');
-
-  if (token) {
-    return true; // Usuario autenticado, permite el acceso
+export const authGuard: CanActivateFn = (_route, state) => {
+  if (esAdministrador()) {
+    return true;
   }
-
-  // Sin token: redirige al inicio de sesión guardando la ruta intentada
-  router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
-  return false;
+  borrarSesion();
+  return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };

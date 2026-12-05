@@ -1,0 +1,161 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Ventas y pagos</h1>
+      <p class="encabezado__texto">Registra el pago y la entrega de cada lote ganado, o marca al ganador como incumplido.</p>
+    </div>
+    <button type="button" class="boton boton--borde" (click)="cargar()" [disabled]="cargando">Actualizar</button>
+  </header>
+
+  @if (mensajeExito) {
+    <div class="aviso aviso--exito" role="status">
+      <app-icono nombre="check" />
+      <span>{{ mensajeExito }}</span>
+      <button type="button" class="aviso__cerrar" (click)="mensajeExito = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+    </div>
+  }
+
+  <div class="filtros">
+    <label class="buscador">
+      <app-icono nombre="buscar" />
+      <span class="oculto">Buscar venta</span>
+      <input type="search" placeholder="Buscar por lote o ganador" [(ngModel)]="busqueda" (ngModelChange)="pagina = 1" name="busqueda" />
+    </label>
+    <div class="chips" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros; track f.valor) {
+        <button type="button" class="chip" [class.chip--activo]="filtro === f.valor" [attr.aria-pressed]="filtro === f.valor" (click)="elegirFiltro(f.valor)">
+          {{ f.nombre }} <span class="chip__cuenta">{{ cuenta(f.valor) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="caja">
+    @if (cargando && ventas.length === 0) {
+      <div class="estado-pantalla" role="status"><span class="girando" aria-hidden="true"></span><p>Cargando ventas...</p></div>
+    } @else if (error) {
+      <div class="estado-pantalla estado-pantalla--error" role="alert">
+        <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">No se pudieron cargar las ventas</p>
+        <p>{{ error }}</p>
+        <button type="button" class="boton boton--principal" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (filtradas.length === 0) {
+      <div class="estado-pantalla">
+        <span class="estado-pantalla__icono"><app-icono nombre="buscar" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">{{ ventas.length === 0 ? 'Todavía no hay lotes adjudicados' : 'No hay ventas con este filtro' }}</p>
+        <p>{{ ventas.length === 0 ? 'Las ventas aparecen aquí cuando se cierra un lote con ganador.' : 'Prueba con otro filtro o búsqueda.' }}</p>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Lote</th>
+              <th scope="col">Ganador</th>
+              <th scope="col" class="numero">Monto final</th>
+              <th scope="col">Pagar antes de</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="acciones-celda"><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of paginaActual; track v.id) {
+              <tr>
+                <td>
+                  <div class="lote">
+                    <span class="lote__foto">
+                      @if (v.lote.portada) {
+                        <img [src]="v.lote.portada" alt="" />
+                      } @else {
+                        <app-icono nombre="imagen" />
+                      }
+                    </span>
+                    <span class="lote__texto principal">{{ v.lote.descripcion }}</span>
+                  </div>
+                </td>
+                <td>
+                  {{ v.usuario.correo }}
+                  @if (v.usuario.bloqueado) {
+                    <span class="etiqueta etiqueta--rojo">Bloqueado</span>
+                  }
+                </td>
+                <td class="numero principal">{{ v.montoFinal !== null ? (v.montoFinal | currency:'MXN':'symbol-narrow':'1.0-2') : '—' }}</td>
+                <td class="fecha" [class.vencido]="pagoVencido(v)">
+                  {{ v.fechaLimitePago ? (v.fechaLimitePago | date:'dd/MM/yyyy HH:mm') : '—' }}
+                  @if (pagoVencido(v)) {
+                    <span class="secundario vencido">Plazo vencido</span>
+                  }
+                </td>
+                <td>
+                  <span class="etiqueta" [ngClass]="estadoVenta(v).clase">{{ estadoVenta(v).nombre }}</span>
+                  @if (v.fechaPago) {
+                    <span class="secundario fecha-estado">Pagó {{ v.fechaPago | date:'dd/MM/yy' }}</span>
+                  }
+                </td>
+                <td class="acciones-celda">
+                  @switch (v.estadoPago) {
+                    @case ('PENDIENTE') {
+                      <button type="button" class="boton boton--principal boton--chico" (click)="abrir(v, 'PAGO')">Registrar pago</button>
+                      <button type="button" class="boton boton--peligro boton--chico" (click)="abrir(v, 'INCUMPLIDO')">Incumplido</button>
+                    }
+                    @case ('PAGADO') {
+                      @if (!v.entregado) {
+                        <button type="button" class="boton boton--dorado boton--chico" (click)="abrir(v, 'ENTREGA')">Registrar entrega</button>
+                      }
+                    }
+                    @case ('INCUMPLIDO') {
+                      <button type="button" class="boton boton--borde boton--chico" (click)="abrir(v, 'REASIGNAR')">Ofrecer al siguiente</button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [total]="filtradas.length" [pagina]="pagina" [porPagina]="porPagina" (cambiar)="pagina = $event" />
+    }
+  </div>
+
+  @if (venta && accion) {
+    <div class="modal-fondo" (click)="cerrar()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-accion" (click)="$event.stopPropagation()">
+        <h2 id="titulo-accion" class="modal__titulo">{{ textos[accion].titulo }}</h2>
+        <p class="modal__texto">{{ textos[accion].texto }}</p>
+        <dl class="resumen-venta">
+          <div><dt>Lote</dt><dd>{{ venta.lote.descripcion }}</dd></div>
+          <div><dt>Ganador</dt><dd>{{ venta.usuario.correo }}</dd></div>
+          <div><dt>Monto</dt><dd>{{ venta.montoFinal !== null ? (venta.montoFinal | currency:'MXN':'symbol-narrow':'1.0-2') : '—' }}</dd></div>
+        </dl>
+
+        @if (accion === 'INCUMPLIDO') {
+          <label class="casilla">
+            <input type="checkbox" [(ngModel)]="bloquear" name="bloquear" [disabled]="procesando" />
+            Bloquear también a este participante
+          </label>
+          @if (bloquear) {
+            <div class="campo">
+              <label for="motivo-bloqueo">Motivo del bloqueo</label>
+              <textarea id="motivo-bloqueo" rows="2" [(ngModel)]="motivoBloqueo" name="motivoBloqueo" [disabled]="procesando" placeholder="Ej. No pagó el lote dentro del plazo"></textarea>
+              @if (errorMotivo) {
+                <p class="error"><app-icono nombre="alerta" /> {{ errorMotivo }}</p>
+              }
+            </div>
+          }
+        }
+
+        @if (errorAccion) {
+          <div class="aviso aviso--error" role="alert"><app-icono nombre="alerta" /> <span>{{ errorAccion }}</span></div>
+        }
+
+        <div class="modal__acciones">
+          <button type="button" class="boton boton--texto" (click)="cerrar()" [disabled]="procesando">Cancelar</button>
+          <button type="button" class="boton" [ngClass]="textos[accion].peligro ? 'boton--peligro-lleno' : 'boton--principal'" (click)="confirmar()" [disabled]="procesando">
+            @if (procesando) { <span class="girando girando--claro" aria-hidden="true"></span> Guardando... } @else { {{ textos[accion].boton }} }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

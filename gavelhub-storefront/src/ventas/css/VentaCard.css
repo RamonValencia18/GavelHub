@@ -72,6 +72,12 @@
   color: #a63f3f;
 }
 
+.venta-card__badge--incumplido {
+  border-color: #efcfca;
+  background: #fff1ef;
+  color: #a63f3f;
+}
+
 .venta-card__body {
   flex: 1;
   display: flex;

@@ -4,10 +4,9 @@ export interface OfertaAuditable {
   cantidad: number;
   fechaHora: string | Date; // 1. Permite Date si parseas la fecha en el frontend
   usuarioId: string;
-  estado: 'ACEPTADA' | 'SUPERADA' | 'RECHAZADA';
-  motivoRechazo?: string | null;  // 2. Acepta null explícito del backend
-  motivoAnulacion?: string | null;
-  anuladoPorId?: string | null;
+  estado: 'ACEPTADA' | 'SUPERADA' | 'RECHAZADA' | 'ANULADA';
+  motivo?: string | null;
+  usuario?: { id: string; correo: string };
 }
 
 export interface LoteMonitor {

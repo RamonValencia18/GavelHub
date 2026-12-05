@@ -305,3 +305,11 @@
   color: #93000a;
   border: 1px solid #ba1a1a;
 }
+
+.motivo {
+  margin-top: 4px;
+  max-width: 260px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #5c6470;
+}

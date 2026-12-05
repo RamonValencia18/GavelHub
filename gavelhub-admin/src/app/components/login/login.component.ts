@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../enviroments/enviroment';
+import { esAdministrador, guardarSesion } from '../../shared/sesion';
 
 @Component({
   selector: 'app-login',
@@ -40,14 +41,18 @@ export class LoginComponent {
       next: (res) => {
         const token = res?.datos?.accessToken || res?.accessToken;
 
-        if (token) {
-          localStorage.setItem('gavelhub_admin_token', token);
-          const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/monitor';
-          this.router.navigateByUrl(returnUrl);
-        } else {
-          this.errorMensaje = 'Respuesta de autenticación no válida.';
-        }
         this.cargando = false;
+        if (!token) {
+          this.errorMensaje = 'Respuesta de autenticación no válida.';
+          return;
+        }
+        if (!esAdministrador(token)) {
+          this.errorMensaje = 'Esta cuenta no tiene permisos de administrador.';
+          return;
+        }
+        guardarSesion(token);
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/resumen';
+        this.router.navigateByUrl(returnUrl);
       },
       error: (err) => {
         this.cargando = false;

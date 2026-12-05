@@ -1,7 +1,8 @@
-import { Controller, Get, Param, NotFoundException } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
 import { UsuariosService } from './usuarios.service';
 import { Autenticado } from 'src/auth/decoradores/autenticado.decorator';
 import { Rol } from 'src/auth/dominio/usuario';
+import { CambiarBloqueoDto } from './dto/cambiar-bloqueo.dto';
 
 @Controller('usuarios')
 @Autenticado(Rol.ADMIN)
@@ -10,15 +11,16 @@ export class UsuariosController {
 
   @Get()
   listar() {
-    return this.servicio.listar();
+    return this.servicio.listarParaAdmin();
   }
 
   @Get(':id')
-  async buscar(@Param('id') id: string) {
-    const usuario = await this.servicio.buscarPorId(id);
-    if (!usuario) {
-      throw new NotFoundException(`Usuario con id ${id} no encontrado`);
-    }
-    return usuario;
+  buscar(@Param('id', ParseUUIDPipe) id: string) {
+    return this.servicio.buscarParaAdmin(id);
+  }
+
+  @Patch(':id/bloqueo')
+  cambiarBloqueo(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CambiarBloqueoDto) {
+    return this.servicio.cambiarBloqueo(id, dto.bloqueado, dto.motivo);
   }
 }

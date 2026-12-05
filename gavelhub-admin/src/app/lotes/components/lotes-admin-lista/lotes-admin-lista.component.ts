@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconoComponent } from '../../../shared/icono/icono.component';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
 import { finalize } from 'rxjs/operators';
 import { AdminLotesService } from '../../services/admin-lotes.service';
 import { EstadoLote, LoteAdmin, ResultadoCierreLote } from '../../models/lote-admin.model';
@@ -11,7 +12,7 @@ import { LoteCerrarModalComponent } from '../lote-cerrar-modal/lote-cerrar-modal
 @Component({
     selector: 'app-lotes-admin-lista',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterModule, LoteCerrarModalComponent, IconoComponent],
+    imports: [CommonModule, FormsModule, RouterModule, LoteCerrarModalComponent, IconoComponent, PaginadorComponent],
     templateUrl: './lotes-admin-lista.component.html',
     styleUrls: ['./lotes-admin-lista.component.css'],
 })
@@ -22,17 +23,36 @@ export class LotesAdminListaComponent implements OnInit {
 
     busqueda = '';
     filtroEstado: 'TODOS' | EstadoLote = 'TODOS';
+    pagina = 1;
+    readonly porPagina = 12;
 
     loteParaCerrar: LoteAdmin | null = null;
     avisoOperacion: string | null = null;
 
     constructor(
         private adminLotesService: AdminLotesService,
+        private route: ActivatedRoute,
         private cd: ChangeDetectorRef
     ) { }
 
     ngOnInit(): void {
+        const estado = this.route.snapshot.queryParamMap.get('estado') as EstadoLote | null;
+        if (estado) this.filtroEstado = estado;
         this.cargarLotes();
+    }
+
+    get paginaActual(): LoteAdmin[] {
+        const inicio = (this.pagina - 1) * this.porPagina;
+        return this.lotesFiltrados.slice(inicio, inicio + this.porPagina);
+    }
+
+    puedeProgramar(lote: LoteAdmin): boolean {
+        const yaAbrio = !!lote.fechaHoraApertura && new Date(lote.fechaHoraApertura) <= new Date();
+        return lote.estado === 'BORRADOR' || (lote.estado === 'PUBLICADO' && !yaAbrio && this.contarOfertasActivas(lote) === 0);
+    }
+
+    tieneHistorial(lote: LoteAdmin): boolean {
+        return lote.estado !== 'BORRADOR' && (lote.ofertas?.length ?? 0) > 0;
     }
 
     cargarLotes(): void {

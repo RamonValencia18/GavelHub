@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { borrarSesion, leerSesion } from '../../shared/sesion';
 
 @Component({
     selector: 'app-admin-layout',
@@ -11,22 +12,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 export class AdminLayoutComponent {
     private router = inject(Router);
 
-    correo = this.leerCorreo();
+    correo = leerSesion()?.correo ?? '';
 
     cerrarSesion(): void {
-        localStorage.removeItem('gavelhub_admin_token');
+        borrarSesion();
         this.router.navigate(['/login'], { replaceUrl: true });
     }
 
-    private leerCorreo(): string {
-        const token = localStorage.getItem('gavelhub_admin_token');
-        if (!token) return '';
-        try {
-            const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-            const payload = JSON.parse(atob(base64));
-            return payload?.correo ?? '';
-        } catch {
-            return '';
-        }
-    }
 }

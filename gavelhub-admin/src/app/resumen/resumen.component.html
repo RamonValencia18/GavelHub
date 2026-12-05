@@ -1,0 +1,120 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Resumen de resultados</h1>
+      <p class="encabezado__texto">Cómo va la casa de subastas y qué necesita tu atención.</p>
+    </div>
+    <div class="encabezado__acciones">
+      <button type="button" class="boton boton--borde" (click)="cargar()" [disabled]="cargando">Actualizar</button>
+      <a routerLink="/admin/lotes/agregar" class="boton boton--principal"><app-icono nombre="mas" /> Registrar lote</a>
+    </div>
+  </header>
+
+  @if (cargando && !resumen) {
+    <div class="caja estado-pantalla" role="status">
+      <span class="girando" aria-hidden="true"></span>
+      <p>Calculando resultados...</p>
+    </div>
+  } @else if (error) {
+    <div class="caja estado-pantalla estado-pantalla--error" role="alert">
+      <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+      <p class="estado-pantalla__titulo">No se pudo cargar el resumen</p>
+      <p>{{ error }}</p>
+      <button type="button" class="boton boton--principal" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resumen) {
+    <section class="indicadores" aria-label="Indicadores">
+      <article class="indicador">
+        <span class="indicador__etiqueta">Lotes vendidos</span>
+        <span class="indicador__valor">{{ resumen.lotesVendidos }}</span>
+        <span class="indicador__nota">{{ porcentaje(resumen.lotesVendidos, totalCerrados) }}% de los lotes cerrados</span>
+      </article>
+      <article class="indicador">
+        <span class="indicador__etiqueta">Lotes no vendidos</span>
+        <span class="indicador__valor">{{ resumen.lotesNoVendidos }}</span>
+        <span class="indicador__nota">Sin ofertas o bajo la reserva</span>
+      </article>
+      <article class="indicador indicador--oscuro">
+        <span class="indicador__etiqueta">Monto recaudado</span>
+        <span class="indicador__valor">{{ resumen.montoRecaudado | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
+        <span class="indicador__nota">{{ resumen.montoPorCobrar | currency:'MXN':'symbol-narrow':'1.0-0' }} por cobrar</span>
+      </article>
+      <article class="indicador">
+        <span class="indicador__etiqueta">Promedio de ofertas por lote</span>
+        <span class="indicador__valor">{{ resumen.promedioOfertasPorLote }}</span>
+        <span class="indicador__nota">Ofertas válidas en lotes cerrados</span>
+      </article>
+    </section>
+
+    <section class="atencion" aria-labelledby="titulo-atencion">
+      <h2 id="titulo-atencion" class="atencion__titulo">Requiere tu atención</h2>
+      <div class="atencion__lista">
+        <a routerLink="/admin/lotes" [queryParams]="{ estado: 'BORRADOR' }" class="pendiente">
+          <span class="pendiente__numero etiqueta--gris">{{ resumen.pendientes.borradoresSinProgramar }}</span>
+          <span><strong>Borradores sin programar</strong><span class="secundario">Fija sus fechas para publicarlos</span></span>
+        </a>
+        <a routerLink="/admin/lotes" [queryParams]="{ estado: 'ABIERTO' }" class="pendiente">
+          <span class="pendiente__numero etiqueta--ambar">{{ resumen.pendientes.lotesPorCerrar }}</span>
+          <span><strong>Lotes por cerrar</strong><span class="secundario">Ya pasó su hora de cierre</span></span>
+        </a>
+        <a routerLink="/admin/ventas" [queryParams]="{ filtro: 'PENDIENTE' }" class="pendiente">
+          <span class="pendiente__numero etiqueta--rojo">{{ resumen.pendientes.pagosPendientes }}</span>
+          <span><strong>Pagos pendientes</strong><span class="secundario">Ganadores que no han pagado</span></span>
+        </a>
+        <a routerLink="/admin/ventas" [queryParams]="{ filtro: 'POR_ENTREGAR' }" class="pendiente">
+          <span class="pendiente__numero etiqueta--azul">{{ resumen.pendientes.entregasPendientes }}</span>
+          <span><strong>Entregas pendientes</strong><span class="secundario">Pagados sin entregar</span></span>
+        </a>
+      </div>
+    </section>
+
+    <div class="columnas">
+      <section class="caja panel" aria-labelledby="titulo-estados">
+        <h2 id="titulo-estados" class="panel__titulo">Lotes por estado</h2>
+        @if (totalLotes === 0) {
+          <p class="secundario">Todavía no hay lotes registrados.</p>
+        } @else {
+          <ul class="barras">
+            @for (estado of estados; track estado.clave) {
+              <li class="barra">
+                <span class="barra__nombre">{{ estado.nombre }}</span>
+                <span class="barra__pista">
+                  <span class="barra__relleno" [style.width.%]="porcentaje(resumen.lotesPorEstado[estado.clave], totalLotes)" [style.background]="estado.color"></span>
+                </span>
+                <span class="barra__valor">{{ resumen.lotesPorEstado[estado.clave] }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="caja panel" aria-labelledby="titulo-top">
+        <h2 id="titulo-top" class="panel__titulo">Participantes con más pujas ganadas</h2>
+        @if (resumen.topParticipantes.length === 0) {
+          <p class="secundario">Aún no hay lotes adjudicados.</p>
+        } @else {
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Participante</th>
+                <th scope="col" class="numero">Ganados</th>
+                <th scope="col" class="numero">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of resumen.topParticipantes; track p.id; let i = $index) {
+                <tr>
+                  <td><span class="lugar" [class.lugar--primero]="i === 0">{{ i + 1 }}</span></td>
+                  <td class="principal">{{ p.correo }}</td>
+                  <td class="numero">{{ p.ganados }}</td>
+                  <td class="numero">{{ p.monto | currency:'MXN':'symbol-narrow':'1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    </div>
+  }
+</div>

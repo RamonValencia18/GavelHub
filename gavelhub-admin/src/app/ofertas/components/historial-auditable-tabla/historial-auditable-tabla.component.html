@@ -13,7 +13,7 @@
         <thead>
           <tr>
             <th>Hora Exacta</th>
-            <th>Postor (ID)</th>
+            <th>Postor</th>
             <th>Monto</th>
             <th>Estado</th>
             <th>Acción</th>
@@ -21,12 +21,17 @@
         </thead>
         <tbody>
           <tr *ngFor="let o of ofertas" [class]="'estado-' + o.estado.toLowerCase()">
-            <td>{{ o.fechaHora | date:'mediumTime' }}</td>
+            <td>{{ o.fechaHora | date:'dd/MM/yy HH:mm:ss.SSS' }}</td>
             <!-- Columna corregida: Postor -->
-            <td>{{ o.usuarioId }}</td>
+            <td>{{ o.usuario?.correo ?? o.usuarioId }}</td>
             <!-- Columna corregida: Cantidad/Monto -->
             <td>{{ o.cantidad | currency:'MXN':'symbol':'1.0-0' }}</td>
-            <td><span class="badge">{{ o.estado }}</span></td>
+            <td>
+              <span class="badge">{{ o.estado }}</span>
+              @if (o.motivo) {
+                <div class="motivo">{{ o.motivo }}</div>
+              }
+            </td>
             <td>
               <button
                 *ngIf="o.estado === 'ACEPTADA' || o.estado === 'SUPERADA'"
@@ -44,7 +49,7 @@
       <div *ngIf="ofertaSeleccionada" class="box-confirmacion">
         <h4>Confirmar Anulación de Oferta</h4>
         <!-- Propiedades corregidas: cantidad y usuarioId -->
-        <p>Está por anular la postura de <strong>{{ ofertaSeleccionada.cantidad | currency:'MXN':'symbol':'1.0-0' }}</strong> efectuada por {{ ofertaSeleccionada.usuarioId }}.</p>
+        <p>Está por anular la postura de <strong>{{ ofertaSeleccionada.cantidad | currency:'MXN':'symbol':'1.0-0' }}</strong> efectuada por {{ ofertaSeleccionada.usuario?.correo ?? ofertaSeleccionada.usuarioId }}.</p>
 
         <label for="motivo">Motivo justificado de auditoría:</label>
         <textarea

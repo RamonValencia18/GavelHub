@@ -26,6 +26,7 @@ enum EstadoPago {
   PENDIENTE
   PAGADO
   CANCELADO
+  INCUMPLIDO
 }
 
 enum EstadoLote {
@@ -40,6 +41,7 @@ enum EstadoOferta {
   ACEPTADA
   RECHAZADA
   SUPERADA
+  ANULADA
 }
 
 // ------------------------------------------------------
@@ -51,6 +53,8 @@ model Usuario {
   correo     String     @unique
   contrasena String
   rol        UsuarioRol
+  bloqueado     Boolean @default(false)
+  motivoBloqueo String?
 
   // Relaciones
   ventas Venta[]
@@ -63,6 +67,9 @@ model Usuario {
 model Venta {
   id     String     @id @default(uuid())
   estadoPago EstadoPago @map("estado")
+  fechaPago    DateTime?
+  entregado    Boolean   @default(false)
+  fechaEntrega DateTime?
 
   // Relación 1 Usuario a 1..n Ventas
   usuarioId String
@@ -114,6 +121,7 @@ model Oferta {
   cantidad  Float        // double en UML
   estado    EstadoOferta
   fechaHora DateTime
+  motivo    String?
 
   // Relaciones
   usuarioId String

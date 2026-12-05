@@ -1,0 +1,178 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Historial de ofertas</h1>
+      <p class="encabezado__texto">Todas las ofertas de cada lote con su hora exacta, incluidas las rechazadas y anuladas.</p>
+    </div>
+  </header>
+
+  <div class="distribucion">
+    <aside class="caja lotes" aria-label="Lotes">
+      <label class="buscador buscador--lotes">
+        <app-icono nombre="buscar" />
+        <span class="oculto">Buscar lote</span>
+        <input type="search" placeholder="Buscar lote" [(ngModel)]="busqueda" name="busqueda" />
+      </label>
+
+      @if (cargandoLotes) {
+        <div class="estado-pantalla" role="status"><span class="girando" aria-hidden="true"></span><p>Cargando lotes...</p></div>
+      } @else if (errorLotes) {
+        <div class="estado-pantalla estado-pantalla--error" role="alert">
+          <p>{{ errorLotes }}</p>
+          <button type="button" class="boton boton--borde boton--chico" (click)="cargarLotes()">Reintentar</button>
+        </div>
+      } @else if (lotesFiltrados.length === 0) {
+        <div class="estado-pantalla"><p>No hay lotes publicados que coincidan.</p></div>
+      } @else {
+        <ul class="lotes__lista">
+          @for (l of lotesFiltrados; track l.id) {
+            <li>
+              <button type="button" class="lote-opcion" [class.lote-opcion--activa]="lote?.id === l.id" [attr.aria-pressed]="lote?.id === l.id" (click)="seleccionar(l)">
+                <span class="lote-opcion__titulo">{{ l.descripcion }}</span>
+                <span class="lote-opcion__datos">
+                  <span class="etiqueta" [ngClass]="claseLote(l.estado)">{{ l.estado }}</span>
+                  <span class="secundario">{{ l.ofertas?.length ?? 0 }} ofertas</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <section class="caja detalle" aria-live="polite">
+      @if (!lote) {
+        <div class="estado-pantalla">
+          <span class="estado-pantalla__icono"><app-icono nombre="historial" tamano="22" /></span>
+          <p class="estado-pantalla__titulo">Elige un lote</p>
+          <p>Selecciona un lote de la lista para ver su historial de ofertas.</p>
+        </div>
+      } @else {
+        <div class="cabecera-lote">
+          <div class="cabecera-lote__info">
+            <div class="cabecera-lote__etiquetas">
+              <span class="etiqueta" [ngClass]="claseLote(lote.estado)">{{ lote.estado }}</span>
+              @if (lote.fechaHoraCierre) {
+                <span class="secundario">Cierra {{ lote.fechaHoraCierre | date:'dd/MM/yyyy HH:mm' }}</span>
+              }
+            </div>
+            <h2 class="cabecera-lote__titulo">{{ lote.descripcion }}</h2>
+          </div>
+          <button type="button" class="boton boton--borde boton--chico" (click)="cargarOfertas()" [disabled]="cargandoOfertas">Actualizar</button>
+        </div>
+
+        <dl class="cifras">
+          <div class="cifra cifra--destacada">
+            <dt>Oferta vigente</dt>
+            <dd>{{ ofertaVigente ? (ofertaVigente.cantidad | currency:'MXN':'symbol-narrow':'1.0-2') : 'Sin ofertas' }}</dd>
+            @if (ofertaVigente) {
+              <span class="cifra__nota">{{ ofertaVigente.usuario?.correo }}</span>
+            }
+          </div>
+          <div class="cifra">
+            <dt>Ofertas recibidas</dt>
+            <dd>{{ ofertas.length }}</dd>
+            <span class="cifra__nota">{{ cuenta('RECHAZADA') }} rechazadas, {{ cuenta('ANULADA') }} anuladas</span>
+          </div>
+          <div class="cifra">
+            <dt>Postores</dt>
+            <dd>{{ totalPostores }}</dd>
+            <span class="cifra__nota">Con al menos una oferta válida</span>
+          </div>
+        </dl>
+
+        @if (mensajeExito) {
+          <div class="aviso aviso--exito" role="status">
+            <app-icono nombre="check" />
+            <span>{{ mensajeExito }}</span>
+          </div>
+        }
+
+        <div class="chips detalle__filtros" role="group" aria-label="Filtrar por estado">
+          @for (f of filtros; track f.valor) {
+            <button type="button" class="chip" [class.chip--activo]="filtro === f.valor" [attr.aria-pressed]="filtro === f.valor" (click)="filtro = f.valor">
+              {{ f.nombre }} <span class="chip__cuenta">{{ cuenta(f.valor) }}</span>
+            </button>
+          }
+        </div>
+
+        @if (cargandoOfertas) {
+          <div class="estado-pantalla" role="status"><span class="girando" aria-hidden="true"></span><p>Cargando ofertas...</p></div>
+        } @else if (errorOfertas) {
+          <div class="estado-pantalla estado-pantalla--error" role="alert">
+            <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+            <p>{{ errorOfertas }}</p>
+            <button type="button" class="boton boton--principal" (click)="cargarOfertas()">Reintentar</button>
+          </div>
+        } @else if (ofertasFiltradas.length === 0) {
+          <div class="estado-pantalla"><p>{{ ofertas.length === 0 ? 'Este lote todavía no recibe ofertas.' : 'No hay ofertas con este filtro.' }}</p></div>
+        } @else {
+          <div class="tabla-scroll">
+            <table class="tabla historial">
+              <thead>
+                <tr>
+                  <th scope="col">Recibida</th>
+                  <th scope="col">Participante</th>
+                  <th scope="col" class="numero">Monto</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="acciones-celda"><span class="oculto">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of ofertasFiltradas; track o.id) {
+                  <tr [ngClass]="'fila--' + o.estado.toLowerCase()">
+                    <td class="hora">
+                      <span class="hora__fecha">{{ o.fechaHora | date:'dd/MM/yyyy' }}</span>
+                      <span class="hora__tiempo">{{ o.fechaHora | date:'HH:mm:ss' }}<small>.{{ o.fechaHora | date:'SSS' }}</small></span>
+                    </td>
+                    <td class="participante">{{ o.usuario?.correo ?? o.usuarioId }}</td>
+                    <td class="numero monto">{{ o.cantidad | currency:'MXN':'symbol-narrow':'1.0-2' }}</td>
+                    <td class="estado">
+                      <span class="etiqueta" [ngClass]="claseEstado(o.estado)">{{ nombreEstado(o.estado) }}</span>
+                      @if (o.motivo) {
+                        <span class="estado__motivo">{{ o.motivo }}</span>
+                      }
+                    </td>
+                    <td class="acciones-celda">
+                      @if (puedeAnular(o)) {
+                        <button type="button" class="anular" (click)="pedirAnulacion(o)" [attr.aria-label]="'Anular oferta de ' + (o.cantidad | currency:'MXN':'symbol-narrow':'1.0-2')">Anular</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </section>
+  </div>
+
+  @if (ofertaAAnular) {
+    <div class="modal-fondo" (click)="cancelarAnulacion()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-anular" (click)="$event.stopPropagation()">
+        <h2 id="titulo-anular" class="modal__titulo">Anular oferta</h2>
+        <p class="modal__texto">
+          Vas a anular la oferta de <strong>{{ ofertaAAnular.cantidad | currency:'MXN':'symbol-narrow':'1.0-2' }}</strong>
+          de {{ ofertaAAnular.usuario?.correo }}. El sistema recalculará la oferta vigente del lote. Esta acción no se puede deshacer.
+        </p>
+        <div class="campo">
+          <label for="motivo-anulacion">Motivo de la anulación</label>
+          <textarea id="motivo-anulacion" rows="3" [(ngModel)]="motivo" name="motivo" [disabled]="anulando" placeholder="Ej. El participante reportó un error al capturar el monto"></textarea>
+          @if (errorMotivo) {
+            <p class="error"><app-icono nombre="alerta" /> {{ errorMotivo }}</p>
+          }
+        </div>
+        @if (errorAnular) {
+          <div class="aviso aviso--error" role="alert"><app-icono nombre="alerta" /> <span>{{ errorAnular }}</span></div>
+        }
+        <div class="modal__acciones">
+          <button type="button" class="boton boton--texto" (click)="cancelarAnulacion()" [disabled]="anulando">Cancelar</button>
+          <button type="button" class="boton boton--peligro-lleno" (click)="confirmarAnulacion()" [disabled]="anulando">
+            @if (anulando) { <span class="girando girando--claro" aria-hidden="true"></span> Anulando... } @else { Anular oferta }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

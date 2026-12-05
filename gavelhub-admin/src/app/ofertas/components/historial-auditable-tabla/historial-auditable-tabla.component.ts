@@ -61,7 +61,7 @@ export class HistorialAuditableTablaComponent implements OnInit {
     }
 
     this.procesando = true;
-    this.adminOfertasService.anularOferta(this.ofertaSeleccionada.loteId, this.ofertaSeleccionada.id).subscribe({
+    this.adminOfertasService.anularOferta(this.ofertaSeleccionada.loteId, this.ofertaSeleccionada.id, this.motivoAnulacion.trim()).subscribe({
       next: () => {
         this.procesando = false;
         this.ofertaSeleccionada = null;

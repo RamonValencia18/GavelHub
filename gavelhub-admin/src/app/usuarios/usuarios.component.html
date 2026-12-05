@@ -1,0 +1,128 @@
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Usuarios</h1>
+      <p class="encabezado__texto">Consulta a los participantes y bloquea a quienes incumplen. Un participante bloqueado ya no puede ofertar.</p>
+    </div>
+    <button type="button" class="boton boton--borde" (click)="cargar()" [disabled]="cargando">Actualizar</button>
+  </header>
+
+  @if (mensajeExito) {
+    <div class="aviso aviso--exito" role="status">
+      <app-icono nombre="check" />
+      <span>{{ mensajeExito }}</span>
+      <button type="button" class="aviso__cerrar" (click)="mensajeExito = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+    </div>
+  }
+
+  <div class="filtros">
+    <label class="buscador">
+      <app-icono nombre="buscar" />
+      <span class="oculto">Buscar usuario</span>
+      <input type="search" placeholder="Buscar por correo" [(ngModel)]="busqueda" (ngModelChange)="pagina = 1" name="busqueda" />
+    </label>
+    <div class="chips" role="group" aria-label="Filtrar usuarios">
+      @for (f of filtros; track f.valor) {
+        <button type="button" class="chip" [class.chip--activo]="filtro === f.valor" [attr.aria-pressed]="filtro === f.valor" (click)="elegirFiltro(f.valor)">
+          {{ f.nombre }} <span class="chip__cuenta">{{ cuenta(f.valor) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="caja">
+    @if (cargando && usuarios.length === 0) {
+      <div class="estado-pantalla" role="status"><span class="girando" aria-hidden="true"></span><p>Cargando usuarios...</p></div>
+    } @else if (error) {
+      <div class="estado-pantalla estado-pantalla--error" role="alert">
+        <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">No se pudieron cargar los usuarios</p>
+        <p>{{ error }}</p>
+        <button type="button" class="boton boton--principal" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (filtrados.length === 0) {
+      <div class="estado-pantalla">
+        <span class="estado-pantalla__icono"><app-icono nombre="buscar" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">No hay usuarios con este filtro</p>
+        <p>Prueba con otro filtro o búsqueda.</p>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Correo</th>
+              <th scope="col">Rol</th>
+              <th scope="col" class="numero">Ofertas</th>
+              <th scope="col" class="numero">Ganados</th>
+              <th scope="col" class="numero">Incumplidos</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="acciones-celda"><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of paginaActual; track u.id) {
+              <tr>
+                <td class="principal">{{ u.correo }}</td>
+                <td><span class="etiqueta" [ngClass]="u.rol === 'ADMIN' ? 'etiqueta--navy' : 'etiqueta--gris'">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Participante' }}</span></td>
+                <td class="numero">{{ u.totalOfertas }}</td>
+                <td class="numero">{{ u.lotesGanados }}</td>
+                <td class="numero" [class.incumplido]="u.pagosIncumplidos > 0">{{ u.pagosIncumplidos }}</td>
+                <td>
+                  @if (u.bloqueado) {
+                    <span class="etiqueta etiqueta--rojo">Bloqueado</span>
+                    @if (u.motivoBloqueo) {
+                      <span class="secundario motivo">{{ u.motivoBloqueo }}</span>
+                    }
+                  } @else {
+                    <span class="etiqueta etiqueta--verde">Activo</span>
+                  }
+                </td>
+                <td class="acciones-celda">
+                  @if (u.rol !== 'ADMIN') {
+                    @if (u.bloqueado) {
+                      <button type="button" class="boton boton--borde boton--chico" (click)="abrir(u)">Desbloquear</button>
+                    } @else {
+                      <button type="button" class="boton boton--peligro boton--chico" (click)="abrir(u)">Bloquear</button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [total]="filtrados.length" [pagina]="pagina" [porPagina]="porPagina" (cambiar)="pagina = $event" />
+    }
+  </div>
+
+  @if (seleccionado) {
+    <div class="modal-fondo" (click)="cerrar()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-bloqueo" (click)="$event.stopPropagation()">
+        @if (seleccionado.bloqueado) {
+          <h2 id="titulo-bloqueo" class="modal__titulo">Desbloquear participante</h2>
+          <p class="modal__texto"><strong>{{ seleccionado.correo }}</strong> podrá volver a ofertar en los lotes abiertos.</p>
+        } @else {
+          <h2 id="titulo-bloqueo" class="modal__titulo">Bloquear participante</h2>
+          <p class="modal__texto"><strong>{{ seleccionado.correo }}</strong> ya no podrá ofertar. Sus ofertas anteriores se conservan en el historial.</p>
+          <div class="campo">
+            <label for="motivo-bloqueo">Motivo del bloqueo</label>
+            <textarea id="motivo-bloqueo" rows="3" [(ngModel)]="motivo" name="motivo" [disabled]="procesando" placeholder="Ej. No pagó dos lotes ganados dentro del plazo"></textarea>
+            @if (errorMotivo) {
+              <p class="error"><app-icono nombre="alerta" /> {{ errorMotivo }}</p>
+            }
+          </div>
+        }
+        @if (errorAccion) {
+          <div class="aviso aviso--error" role="alert"><app-icono nombre="alerta" /> <span>{{ errorAccion }}</span></div>
+        }
+        <div class="modal__acciones">
+          <button type="button" class="boton boton--texto" (click)="cerrar()" [disabled]="procesando">Cancelar</button>
+          <button type="button" class="boton" [ngClass]="seleccionado.bloqueado ? 'boton--principal' : 'boton--peligro-lleno'" (click)="confirmar()" [disabled]="procesando">
+            @if (procesando) { <span class="girando girando--claro" aria-hidden="true"></span> Guardando... } @else { {{ seleccionado.bloqueado ? 'Desbloquear' : 'Bloquear' }} }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

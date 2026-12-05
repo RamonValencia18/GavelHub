@@ -1,0 +1,255 @@
+.distribucion {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.lotes {
+    display: flex;
+    flex-direction: column;
+}
+
+.buscador--lotes {
+    flex: none;
+    margin: 12px 12px 8px;
+}
+
+.lotes__lista {
+    max-height: 640px;
+    margin: 0;
+    padding: 0 8px 8px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.lote-opcion {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 2px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lote-opcion:hover {
+    background: var(--crema);
+}
+
+.lote-opcion:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--dorado-suave);
+}
+
+.lote-opcion--activa,
+.lote-opcion--activa:hover {
+    background: #fbf6ea;
+    box-shadow: inset 3px 0 0 var(--dorado);
+}
+
+.lote-opcion__titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--navy);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.lote-opcion__datos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cabecera-lote {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 0;
+}
+
+.cabecera-lote__etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.cabecera-lote__titulo {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--navy);
+}
+
+.cifras {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 20px 0;
+}
+
+.cifra {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--crema);
+}
+
+.cifra dt {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.cifra dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+}
+
+.cifra__nota {
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--texto-suave);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cifra--destacada {
+    border-color: var(--navy);
+    background: var(--navy);
+}
+
+.cifra--destacada dt,
+.cifra--destacada .cifra__nota {
+    color: #c9cdd6;
+}
+
+.cifra--destacada dd {
+    color: #e6c98f;
+}
+
+.detalle .aviso {
+    margin: 14px 20px 0;
+}
+
+.detalle__filtros {
+    padding: 14px 20px 12px;
+}
+
+.historial tbody tr {
+    box-shadow: inset 3px 0 0 transparent;
+}
+
+.historial .fila--aceptada {
+    background: #fdfaf2;
+    box-shadow: inset 3px 0 0 var(--dorado);
+}
+
+.historial .fila--rechazada td,
+.historial .fila--anulada td {
+    color: #8b919a;
+}
+
+.historial .fila--anulada .monto {
+    text-decoration: line-through;
+}
+
+.hora {
+    white-space: nowrap;
+}
+
+.hora__fecha {
+    display: block;
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.hora__tiempo {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.hora__tiempo small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+.participante {
+    white-space: nowrap;
+}
+
+.monto {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.estado {
+    min-width: 220px;
+}
+
+.estado__motivo {
+    display: block;
+    max-width: 420px;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--texto-suave);
+}
+
+.anular {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.anular:hover {
+    border-color: #fecaca;
+    background: var(--rojo-suave);
+    color: var(--rojo);
+}
+
+.anular:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--dorado-suave);
+}
+
+@media (max-width: 1000px) {
+    .distribucion {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lotes__lista {
+        max-height: 240px;
+    }
+
+    .cifras {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

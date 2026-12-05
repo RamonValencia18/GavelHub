@@ -6,7 +6,9 @@ export class UsuarioNoEncontradoError extends Error {
 export class ParticipanteBloqueadoError extends Error {
   constructor(usuarioId: string) {
     super(
-      `El usuario ${usuarioId} está bloqueado y no puede participar en la subasta`,
+      'Tu cuenta está bloqueada y no puede ofertar. Comunícate con la casa de subastas.',
     );
+    this.name = 'ParticipanteBloqueadoError';
+    void usuarioId;
   }
 }

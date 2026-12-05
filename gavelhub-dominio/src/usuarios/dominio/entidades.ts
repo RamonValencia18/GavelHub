@@ -5,4 +5,17 @@ export interface Usuario {
   correo: string;
   contrasena: string;
   rol: UsuarioRol;
+  bloqueado?: boolean;
+  motivoBloqueo?: string | null;
+}
+
+export interface UsuarioAdmin {
+  id: string;
+  correo: string;
+  rol: UsuarioRol;
+  bloqueado: boolean;
+  motivoBloqueo: string | null;
+  totalOfertas: number;
+  lotesGanados: number;
+  pagosIncumplidos: number;
 }

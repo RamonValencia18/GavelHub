@@ -22,6 +22,8 @@ import {
 } from '../lotes/dominio/errores.js';
 import { OfertaInsuficienteError } from './dominio/errores.js';
 import { Autenticado } from 'src/auth/decoradores/autenticado.decorator';
+import { Rol } from 'src/auth/dominio/usuario';
+import { AnularOfertaDto } from './dto/anular-oferta.dto';
 import { UsuarioActual } from 'src/auth/decoradores/usuario-actual.decorator';
 
 @Controller('lotes/:loteId/ofertas')
@@ -32,6 +34,12 @@ export class OfertasController {
   @Get()
   listarPorLote(@Param('loteId') loteId: string) {
     return this.servicio.listarPorLote(loteId);
+  }
+
+  @Get('auditoria')
+  @Autenticado(Rol.ADMIN)
+  listarParaAuditoria(@Param('loteId', ParseUUIDPipe) loteId: string) {
+    return this.servicio.listarParaAuditoria(loteId);
   }
 
   @Get('mayor')
@@ -73,10 +81,12 @@ export class OfertasController {
   }
 
   @Patch(':id/anular')
+  @Autenticado(Rol.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   async anular(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AnularOfertaDto,
   ): Promise<void> {
-    await this.servicio.anularOferta(id);
+    await this.servicio.anularOferta(id, dto.motivo);
   }
 }
