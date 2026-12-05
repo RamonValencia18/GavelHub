@@ -1,0 +1,136 @@
+<div class="admin-ventas">
+    <header class="header-card">
+        <div class="header-card__info">
+            <div class="header-card__brand">
+                <span class="header-card__icon"><app-icono nombre="mazo" /></span>
+                <h1 class="header-card__title">Ventas y Pagos</h1>
+            </div>
+            <p class="header-card__subtitle">
+                Seguimiento de las órdenes de venta generadas al adjudicar un lote, con registro del pago o
+                cancelación por incumplimiento.
+            </p>
+        </div>
+
+        <div class="header-card__actions">
+            <a routerLink="/admin/lotes" class="btn-cream">Ver Lotes</a>
+            <button type="button" class="btn-cream" (click)="cargarVentas()" [disabled]="cargando">
+                {{ cargando ? 'Sincronizando...' : 'Actualizar Listado' }}
+            </button>
+        </div>
+    </header>
+
+    <div *ngIf="avisoOperacion" class="alert-success" role="status">
+        <span><strong>Confirmación:</strong> {{ avisoOperacion }}</span>
+        <button type="button" class="btn-close-inline" (click)="avisoOperacion = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+    </div>
+
+    <div *ngIf="errorOperacion" class="alert-error" role="alert">
+        <span><strong>No se pudo completar:</strong> {{ errorOperacion }}</span>
+        <button type="button" class="btn-close-inline" (click)="errorOperacion = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+    </div>
+
+    <section class="filter-bar" aria-label="Filtros de ventas">
+        <div class="filter-bar__search">
+            <span class="filter-bar__icon"><app-icono nombre="buscar" /></span>
+            <input id="buscar-venta" type="text" [(ngModel)]="busqueda"
+                placeholder="Buscar venta por descripción del lote..." />
+        </div>
+
+        <div class="filter-bar__status">
+            <label for="filtro-pago">PAGO:</label>
+            <select id="filtro-pago" [(ngModel)]="filtroPago">
+                <option value="TODOS">Todos los estados</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="PAGADO">Pagado</option>
+                <option value="CANCELADO">Cancelado</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- 1. CARGANDO -->
+    <div *ngIf="cargando" class="state-card">
+        <p>Conectando con el servidor central de ventas...</p>
+    </div>
+
+    <!-- 2. ERROR -->
+    <div *ngIf="!cargando && error" class="state-card state-card--error" role="alert">
+        <p><strong><app-icono nombre="alerta" /> Error de conexión:</strong> {{ error }}</p>
+        <button type="button" class="btn-navy btn-inline" (click)="cargarVentas()">Reintentar</button>
+    </div>
+
+    <!-- 3. VACÍA -->
+    <div *ngIf="!cargando && !error && ventasFiltradas.length === 0" class="state-card">
+        <p><app-icono nombre="buscar" /> No se encontraron ventas que coincidan con los criterios seleccionados.</p>
+    </div>
+
+    <!-- 4. DATOS -->
+    <ng-container *ngIf="!cargando && !error && ventasFiltradas.length > 0">
+        <div class="metrics-row metrics-row--resumen">
+            <div class="metric-box">
+                <span class="metric-box__label">PENDIENTES DE PAGO</span>
+                <strong class="metric-box__value metric-box__value--gold">{{ contar('PENDIENTE') }}</strong>
+            </div>
+            <div class="metric-box">
+                <span class="metric-box__label">PAGADAS</span>
+                <strong class="metric-box__value">{{ contar('PAGADO') }}</strong>
+            </div>
+            <div class="metric-box">
+                <span class="metric-box__label">CANCELADAS</span>
+                <strong class="metric-box__value">{{ contar('CANCELADO') }}</strong>
+            </div>
+        </div>
+
+        <div class="lotes-grid">
+            <article *ngFor="let venta of ventasFiltradas" class="lote-card">
+                <div class="lote-card__top">
+                    <span class="badge" [ngClass]="'badge--' + venta.estadoPago.toLowerCase()">
+                        {{ venta.estadoPago }}
+                    </span>
+                    <span class="lote-card__id">Lote #{{ venta.loteId.slice(0, 6) }}</span>
+                </div>
+
+                <h2 class="lote-card__title">{{ venta.lote.descripcion }}</h2>
+
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <span class="metric-box__label">MONTO ADJUDICADO</span>
+                        <strong class="metric-box__value"
+                            [class.metric-box__value--gold]="venta.montoFinal !== null">
+                            {{ venta.montoFinal !== null ? 'MX$' + (venta.montoFinal | number:'1.0-0') : 'No disponible' }}
+                        </strong>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-box__label">GANADOR</span>
+                        <strong class="metric-box__value">Postor #{{ venta.usuarioId.slice(0, 6) }}</strong>
+                    </div>
+                </div>
+
+                <div class="lote-card__meta">
+                    <span><app-icono nombre="reloj" /> Cierre: {{ venta.lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
+                    <span>Venta #{{ venta.id.slice(0, 6) }}</span>
+                </div>
+
+                <div class="lote-card__divider"></div>
+
+                <div class="lote-card__actions">
+                    <ng-container *ngIf="venta.estadoPago === 'PENDIENTE'; else sinAcciones">
+                        <button type="button" class="btn-navy" [disabled]="procesandoId === venta.id"
+                            (click)="cambiarPago(venta, 'PAGADO')">
+                            <app-icono nombre="check" />
+                            {{ procesandoId === venta.id ? 'Procesando...' : 'Registrar Pago' }}
+                        </button>
+                        <button type="button" class="btn-gold-outline" [disabled]="procesandoId === venta.id"
+                            (click)="cambiarPago(venta, 'CANCELADO')">
+                            <app-icono nombre="cerrar" /> Cancelar Venta
+                        </button>
+                    </ng-container>
+                    <ng-template #sinAcciones>
+                        <a [routerLink]="['/admin/lotes', venta.loteId, 'gestionar']" class="btn-navy">
+                            <app-icono nombre="ojo" /> Ver Ficha del Lote
+                        </a>
+                    </ng-template>
+                </div>
+            </article>
+        </div>
+    </ng-container>
+</div>

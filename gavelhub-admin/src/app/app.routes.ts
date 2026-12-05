@@ -9,6 +9,7 @@ import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.compone
 import { EnConstruccionComponent } from './shared/en-construccion/en-construccion.component';
 import { authGuard } from './guards/auth.guard';
 import { cambiosSinGuardarGuard } from './guards/cambios-sin-guardar.guard';
+import { VentasAdminListaComponent } from './ventas/components/ventas-admin-lista/ventas-admin-lista.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -49,7 +50,7 @@ export const routes: Routes = [
       },
       {
         path: 'ventas',
-        component: EnConstruccionComponent,
+        component: VentasAdminListaComponent,
       },
       {
         path: 'usuarios',
