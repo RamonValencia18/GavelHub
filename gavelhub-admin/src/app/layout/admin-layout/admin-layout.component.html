@@ -28,6 +28,16 @@
         </a>
 
         <nav class="menu__nav" aria-label="Secciones del panel">
+            <a routerLink="/admin/resumen" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1" />
+                    <rect x="14" y="3" width="7" height="5" rx="1" />
+                    <rect x="14" y="12" width="7" height="9" rx="1" />
+                    <rect x="3" y="16" width="7" height="5" rx="1" />
+                </svg>
+                Resumen
+            </a>
             <a routerLink="/admin/lotes" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,6 +54,32 @@
                 </svg>
                 Monitor en vivo
                 <span class="menu__vivo" aria-hidden="true"></span>
+            </a>
+            <a routerLink="/admin/ofertas" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18" />
+                    <path d="m7 15 4-4 3 3 5-6" />
+                </svg>
+                Historial de ofertas
+            </a>
+            <a routerLink="/admin/ventas" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                </svg>
+                Ventas y pagos
+            </a>
+            <a routerLink="/admin/usuarios" routerLinkActive="activo" ariaCurrentWhenActive="page" class="menu__link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.9" />
+                    <path d="M16 3.1a4 4 0 0 1 0 7.8" />
+                </svg>
+                Usuarios
             </a>
         </nav>
 

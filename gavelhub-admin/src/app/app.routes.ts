@@ -6,6 +6,7 @@ import { LoteEditarRetirarComponent } from './lotes/components/lote-editar-retir
 import { LoteRegistrarComponent } from './lotes/components/lote-registrar-lote/lote-registrar.component';
 import { LoteProgramarSubastaComponent } from './lotes/components/lote-programar-subasta/lote-programar-subasta.component';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
+import { EnConstruccionComponent } from './shared/en-construccion/en-construccion.component';
 import { authGuard } from './guards/auth.guard';
 import { cambiosSinGuardarGuard } from './guards/cambios-sin-guardar.guard';
 
@@ -37,6 +38,22 @@ export const routes: Routes = [
         path: 'lotes/:id/gestionar',
         component: LoteEditarRetirarComponent,
         canDeactivate: [cambiosSinGuardarGuard],
+      },
+      {
+        path: 'resumen',
+        component: EnConstruccionComponent,
+      },
+      {
+        path: 'ofertas',
+        component: EnConstruccionComponent,
+      },
+      {
+        path: 'ventas',
+        component: EnConstruccionComponent,
+      },
+      {
+        path: 'usuarios',
+        component: EnConstruccionComponent,
       },
     ],
   },
