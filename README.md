@@ -75,3 +75,14 @@ postro2904@gmail.com
 
 La contraseñas para ambos es:
 123456789
+
+
+## Ejecutar panel admnistrativo
+
+1. Abrir la carpete del proyecto con cd gavelhub-admin
+2. corre el comando npm install
+3. luego ejecuta el comando ng serve
+
+## Nota si ya tenias el codigo clonado en tu pc y tienes errores de prisma o de la bd ejecuta estos comandos es para aplicar las migraciones
+- npx prisma migrate deploy
+- npx prisma generate
