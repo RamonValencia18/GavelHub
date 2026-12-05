@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconoComponent } from '../../shared/icono/icono.component';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import { environment } from '../../../enviroments/enviroment';
 import { esAdministrador, guardarSesion } from '../../shared/sesion';
 
@@ -25,7 +26,8 @@ export class LoginComponent {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cd: ChangeDetectorRef
   ) {}
 
   onSubmit(): void {
@@ -37,7 +39,9 @@ export class LoginComponent {
     this.cargando = true;
     this.errorMensaje = null;
 
-    this.http.post<any>(this.apiUrl, { correo: this.correo, password: this.password }).subscribe({
+    this.http.post<any>(this.apiUrl, { correo: this.correo, password: this.password }).pipe(
+      finalize(() => this.cd.detectChanges())
+    ).subscribe({
       next: (res) => {
         const token = res?.datos?.accessToken || res?.accessToken;
 
