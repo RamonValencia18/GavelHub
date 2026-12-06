@@ -8,7 +8,7 @@ import { VentaAdmin } from './venta-admin.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminVentasService {
-    private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/ventas`;
+    private readonly apiUrl = `${environment.apiUrl}/ventas`;
 
     constructor(private http: HttpClient) { }
 

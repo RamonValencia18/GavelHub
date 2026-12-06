@@ -21,7 +21,7 @@ export class LoginComponent {
   cargando: boolean = false;
   errorMensaje: string | null = null;
 
-  private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/auth/login`;
+  private readonly apiUrl = `${environment.apiUrl}/auth/login`;
 
   constructor(
     private http: HttpClient,

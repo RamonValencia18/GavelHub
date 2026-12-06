@@ -8,7 +8,7 @@ import { UsuarioAdmin } from './usuario-admin.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminUsuariosService {
-    private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/usuarios`;
+    private readonly apiUrl = `${environment.apiUrl}/usuarios`;
 
     constructor(private http: HttpClient) { }
 

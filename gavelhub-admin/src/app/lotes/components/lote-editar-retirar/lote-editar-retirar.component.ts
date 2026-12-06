@@ -5,7 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { AdminLotesService } from '../../services/admin-lotes.service';
-import { LoteAdmin } from '../../models/lote-admin.model';
+import { LoteAdmin, OfertaResumen } from '../../models/lote-admin.model';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface FotoFormItem {
     url: string;
@@ -40,6 +42,8 @@ export class LoteEditarRetirarComponent implements OnInit {
     mostrarConfirmacionRetiro = false;
     retirando = false;
 
+    fotoActiva = 0;
+
     constructor(
         private route: ActivatedRoute,
         private router: Router,
@@ -48,8 +52,9 @@ export class LoteEditarRetirarComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        this.loteId = this.route.snapshot.paramMap.get('id') || '';
-        if (!this.loteId) {
+        this.loteId = this.route.snapshot.paramMap.get('id') ?? '';
+        // Si el id no es un UUID ni se consulta, la API respondería 400
+        if (!UUID.test(this.loteId)) {
             this.cargando = false;
             this.noEncontrado = true;
             return;
@@ -73,6 +78,7 @@ export class LoteEditarRetirarComponent implements OnInit {
             .subscribe({
                 next: (data) => {
                     this.lote = data;
+                    this.fotoActiva = 0;
                     this.descripcion = data.descripcion;
                     this.fotos =
                         data.mediaList && data.mediaList.length > 0
@@ -103,6 +109,47 @@ export class LoteEditarRetirarComponent implements OnInit {
 
     get estaFinalizadoORetirado(): boolean {
         return this.lote?.estado === 'CERRADO' || this.lote?.estado === 'RETIRADO';
+    }
+
+    get ofertasValidas(): OfertaResumen[] {
+        return (this.lote?.ofertas ?? []).filter(
+            (o) => o.estado === 'ACEPTADA' || o.estado === 'SUPERADA'
+        );
+    }
+
+    get ofertaGanadora(): OfertaResumen | null {
+        return this.ofertasValidas.reduce<OfertaResumen | null>(
+            (mayor, o) => (!mayor || o.cantidad > mayor.cantidad ? o : mayor),
+            null
+        );
+    }
+
+    get totalPostores(): number {
+        return new Set(this.ofertasValidas.map((o) => o.usuarioId)).size;
+    }
+
+    get totalRechazadas(): number {
+        return (this.lote?.ofertas ?? []).filter((o) => o.estado === 'RECHAZADA').length;
+    }
+
+    get totalAnuladas(): number {
+        return (this.lote?.ofertas ?? []).filter((o) => o.estado === 'ANULADA').length;
+    }
+
+    get tieneReserva(): boolean {
+        return !!this.lote && this.lote.precioReserva > 0;
+    }
+
+    // Resultado de la subasta para la ficha de un lote cerrado o retirado
+    get resultado(): 'adjudicado' | 'sin-ofertas' | 'bajo-reserva' | 'retirado' {
+        if (this.lote?.estado === 'RETIRADO') return 'retirado';
+        if (this.lote?.venta) return 'adjudicado';
+        if (!this.ofertaGanadora) return 'sin-ofertas';
+        return 'bajo-reserva';
+    }
+
+    get conservacion(): string {
+        return this.lote?.estadoConservacion || 'Sin registrar';
     }
 
     get puedeEditar(): boolean {

@@ -8,7 +8,7 @@ import { ResumenResultados } from './resumen.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminResumenService {
-    private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/lotes/admin/resumen`;
+    private readonly apiUrl = `${environment.apiUrl}/lotes/admin/resumen`;
 
     constructor(private http: HttpClient) { }
 

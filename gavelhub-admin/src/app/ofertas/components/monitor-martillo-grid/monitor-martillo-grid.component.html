@@ -1,73 +1,104 @@
-<div class="admin-monitor">
-  <header class="admin-monitor__header">
-    <div class="admin-monitor__title-group">
-      <div class="admin-monitor__brand">
-        <span class="admin-monitor__icon"><app-icono nombre="mazo" /></span>
-        <h2 class="admin-monitor__title">Monitor del Martillero (Subastas en Vivo)</h2>
-      </div>
-      <p class="admin-monitor__subtitle">
-        Supervisión en tiempo real de lotes abiertos, posturas vigentes y sincronización con el servidor central.
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Monitor en vivo</h1>
+      <p class="encabezado__texto">
+        Lotes con la subasta abierta, su oferta más alta y cuánto falta para el cierre.
+        @if (ultimaSincronizacion) {
+          <span class="sincronizado">Actualizado {{ ultimaSincronizacion | date:'HH:mm:ss' }}</span>
+        }
       </p>
     </div>
-
-    <div style="display: flex; align-items: center; gap: 0.65rem;">
-      <a routerLink="/admin/lotes" class="admin-monitor__sync-btn"
-        style="text-decoration: none; display: inline-flex; align-items: center; font-family: inherit;">
-        Gestionar Lotes
-      </a>
-      <button type="button" class="admin-monitor__sync-btn" (click)="cargarMonitor()" [disabled]="cargando">
-        <span>{{ cargando ? 'Sincronizando...' : 'Sincronizar Monitor' }}</span>
+    <div class="encabezado__acciones">
+      <a routerLink="/admin/lotes" class="boton boton--borde">Gestionar lotes</a>
+      <button type="button" class="boton boton--principal" (click)="cargarMonitor()" [disabled]="cargando">
+        {{ cargando ? 'Actualizando...' : 'Actualizar' }}
       </button>
     </div>
   </header>
 
-  <!-- Estado de Carga (Texto simple sin spinner) -->
-  <div *ngIf="cargando && lotes.length === 0" class="admin-monitor__state admin-monitor__state--loading">
-    <p>Conectando con el servidor central de monitoreo...</p>
-  </div>
-
-  <!-- Cuadrícula de Lotes Activos -->
-  <div *ngIf="!cargando || lotes.length > 0" class="admin-monitor__grid">
-    <article *ngFor="let lote of lotes" class="martillero-card">
-      <div class="martillero-card__header">
-        <span class="martillero-card__badge martillero-card__badge--open">
-          EN CURSO
-        </span>
-        <span class="martillero-card__id">Lote #{{ lote.id.slice(0, 6) }}</span>
+  @if (cargando && lotes.length === 0 && !error) {
+    <div class="caja estado-pantalla" role="status">
+      <span class="girando" aria-hidden="true"></span>
+      <p>Buscando subastas abiertas...</p>
+    </div>
+  } @else if (error && lotes.length === 0) {
+    <div class="caja estado-pantalla estado-pantalla--error" role="alert">
+      <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+      <p class="estado-pantalla__titulo">No se pudo cargar el monitor</p>
+      <p>{{ error }}</p>
+      <button type="button" class="boton boton--principal" (click)="cargarMonitor()">Reintentar</button>
+    </div>
+  } @else if (lotes.length === 0) {
+    <div class="caja estado-pantalla" role="status">
+      <span class="estado-pantalla__icono"><app-icono nombre="mazo" tamano="22" /></span>
+      <p class="estado-pantalla__titulo">No hay subastas abiertas en este momento</p>
+      <p>Cuando un lote programado llegue a su hora de apertura aparecerá aquí automáticamente.</p>
+      <a routerLink="/admin/lotes" class="boton boton--borde">Ver lotes programados</a>
+    </div>
+  } @else {
+    @if (error) {
+      <div class="aviso aviso--error" role="alert">
+        <app-icono nombre="alerta" />
+        <p>No se pudo actualizar el monitor. Se muestran los últimos datos recibidos. {{ error }}</p>
       </div>
+    }
 
-      <div class="martillero-card__body">
-        <h3 class="martillero-card__title">{{ lote.titulo }}</h3>
+    @if (vencidos > 0) {
+      <div class="aviso aviso--atencion" role="status">
+        <app-icono nombre="reloj" />
+        <p>
+          {{ vencidos === 1 ? 'Un lote ya pasó' : vencidos + ' lotes ya pasaron' }} su hora de cierre.
+          Ciérralos desde <a routerLink="/admin/lotes" [queryParams]="{ estado: 'ABIERTO' }">Lotes</a> para declarar el resultado.
+        </p>
+      </div>
+    }
 
-        <div class="martillero-card__metrics">
-          <div class="martillero-card__metric martillero-card__metric--highlight">
-            <span class="martillero-card__metric-label">Oferta Más Alta</span>
-            <span class="martillero-card__metric-value">
-              {{ lote.ofertaMayorActual ? (lote.ofertaMayorActual | currency:'MXN':'symbol':'1.0-0') : 'Sin ofertas' }}
-            </span>
+    <div class="rejilla">
+      @for (lote of lotes; track lote.id) {
+        <article class="tarjeta" [class]="'tarjeta--' + urgencia(lote)">
+          <div class="tarjeta__cabecera">
+            <span class="etiqueta etiqueta--verde"><span class="punto" aria-hidden="true"></span> En curso</span>
+            <span class="tarjeta__id">#{{ lote.id.slice(0, 6) }}</span>
           </div>
 
-          <div class="martillero-card__metric">
-            <span class="martillero-card__metric-label">Participantes</span>
-            <span class="martillero-card__metric-value">{{ lote.totalParticipantes }} activos</span>
+          <h2 class="tarjeta__titulo">{{ lote.titulo }}</h2>
+
+          <div class="cifras">
+            <div class="cifra cifra--oscura">
+              <span class="cifra__etiqueta">Oferta más alta</span>
+              <span class="cifra__valor">
+                {{ lote.ofertaMayorActual ? (lote.ofertaMayorActual | currency:'MXN':'symbol-narrow':'1.0-0') : 'Sin ofertas' }}
+              </span>
+              <span class="cifra__nota">Salida {{ lote.precioSalida | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+            <div class="cifra">
+              <span class="cifra__etiqueta">Actividad</span>
+              <span class="cifra__valor">{{ lote.totalOfertas }}</span>
+              <span class="cifra__nota">
+                {{ lote.totalOfertas === 1 ? 'oferta' : 'ofertas' }} de {{ lote.totalParticipantes }}
+                {{ lote.totalParticipantes === 1 ? 'postor' : 'postores' }}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div class="martillero-card__timer">
-          <span class="martillero-card__timer-icon"><app-icono nombre="reloj" /></span>
-          <span>Cierre programado: {{ lote.fechaHoraCierre | date:'shortTime' }}</span>
-        </div>
-      </div>
+          <div class="cuenta" [attr.aria-label]="'Tiempo restante ' + tiempoRestante(lote)">
+            <app-icono nombre="reloj" />
+            <div>
+              <span class="cuenta__tiempo">{{ tiempoRestante(lote) }}</span>
+              <span class="cuenta__cierre">Cierra {{ lote.fechaHoraCierre | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </div>
 
-      <div class="martillero-card__footer">
-        <button type="button" class="martillero-card__action-btn" (click)="abrirHistorial(lote.id)">
-          <app-icono nombre="historial" /> Historial Completo / Anular
-        </button>
-      </div>
-    </article>
-  </div>
+          <button type="button" class="boton boton--borde tarjeta__accion" (click)="abrirHistorial(lote.id)">
+            <app-icono nombre="historial" /> Ver ofertas o anular
+          </button>
+        </article>
+      }
+    </div>
+  }
 
-  <!-- Componente Modal del Expediente Auditable -->
-  <app-historial-auditable-tabla *ngIf="loteSeleccionadoId" [loteId]="loteSeleccionadoId"
-    (alCerrar)="cerrarHistorial()"></app-historial-auditable-tabla>
+  @if (loteSeleccionadoId) {
+    <app-historial-auditable-tabla [loteId]="loteSeleccionadoId" (alCerrar)="cerrarHistorial()"></app-historial-auditable-tabla>
+  }
 </div>

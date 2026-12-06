@@ -16,7 +16,7 @@ import {
     providedIn: 'root',
 })
 export class AdminLotesService {
-    private readonly apiUrl = `${environment.apiUrl || 'http://localhost:3000'}/lotes`;
+    private readonly apiUrl = `${environment.apiUrl}/lotes`;
 
     constructor(private http: HttpClient) { }
 

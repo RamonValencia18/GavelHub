@@ -12,7 +12,7 @@
 
     <!-- 2. NO ENCONTRADO -->
     <div *ngIf="!cargando && noEncontrado" class="state-card state-card--error">
-        <h2><app-icono nombre="buscar" /> Lote no encontrado (404)</h2>
+        <h2><app-icono nombre="buscar" /> Lote no encontrado</h2>
         <p>El identificador especificado no corresponde a ningún lote registrado.</p>
         <button type="button" class="btn-navy btn-inline" (click)="volverAlListado()">
             Volver al listado de lotes
@@ -30,8 +30,8 @@
     <div *ngIf="!cargando && !noEncontrado && !errorCarga && lote">
         <header class="header-card">
             <div>
-                <span class="kicker"><app-icono nombre="mazo" /> EDICIÓN Y RETIRO DE LOTE</span>
-                <h1 class="header-title">Gestionar Lote #{{ lote.id.slice(0, 6) }}</h1>
+                <span class="kicker"><app-icono nombre="mazo" /> {{ estaFinalizadoORetirado ? 'FICHA DEL LOTE' : 'EDICIÓN Y RETIRO DE LOTE' }}</span>
+                <h1 class="header-title">{{ estaFinalizadoORetirado ? lote.descripcion : 'Gestionar Lote #' + lote.id.slice(0, 6) }}</h1>
             </div>
             <span class="badge" [ngClass]="'badge--' + lote.estado.toLowerCase()">
                 {{ lote.estado === 'ABIERTO' ? 'EN CURSO' : lote.estado }}
@@ -56,6 +56,98 @@
             </p>
         </div>
 
+        @if (estaFinalizadoORetirado) {
+            <div class="ficha">
+                <section class="ficha__galeria">
+                    @if (lote.mediaList?.length) {
+                        <img class="ficha__portada" [src]="lote.mediaList![fotoActiva].url"
+                            [alt]="lote.mediaList![fotoActiva].descripcion || lote.descripcion" />
+                        @if (lote.mediaList!.length > 1) {
+                            <div class="ficha__miniaturas">
+                                @for (foto of lote.mediaList; track $index) {
+                                    <button type="button" class="ficha__miniatura" [class.ficha__miniatura--activa]="$index === fotoActiva"
+                                        (click)="fotoActiva = $index" [attr.aria-label]="'Ver ' + (foto.descripcion || 'fotografía ' + ($index + 1))">
+                                        <img [src]="foto.url" alt="" />
+                                    </button>
+                                }
+                            </div>
+                        }
+                        <p class="ficha__pie">{{ lote.mediaList![fotoActiva].descripcion }}</p>
+                    } @else {
+                        <div class="ficha__sin-foto"><app-icono nombre="imagen" tamano="28" /> Sin fotografías</div>
+                    }
+                </section>
+
+                <div class="ficha__datos">
+                    <section class="ficha__resultado" [class]="'ficha__resultado--' + resultado">
+                        @switch (resultado) {
+                            @case ('adjudicado') {
+                                <span class="ficha__resultado-etiqueta"><app-icono nombre="check" /> Adjudicado</span>
+                                @if (ofertaGanadora) {
+                                    <span class="ficha__resultado-monto">{{ ofertaGanadora.cantidad | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
+                                }
+                                <span class="ficha__resultado-texto">
+                                    @if (ofertaGanadora) {
+                                        Oferta ganadora del {{ ofertaGanadora.fechaHora | date:'dd/MM/yyyy HH:mm' }}.
+                                    }
+                                    Pago {{ lote.venta?.estadoPago === 'PAGADO' ? 'registrado' : lote.venta?.estadoPago === 'INCUMPLIDO' ? 'incumplido' : 'pendiente' }}.
+                                </span>
+                            }
+                            @case ('bajo-reserva') {
+                                <span class="ficha__resultado-etiqueta"><app-icono nombre="alerta" /> No vendido</span>
+                                <span class="ficha__resultado-monto">{{ ofertaGanadora?.cantidad | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
+                                <span class="ficha__resultado-texto">
+                                    La oferta más alta no alcanzó el precio de reserva de {{ lote.precioReserva | currency:'MXN':'symbol-narrow':'1.0-0' }}.
+                                </span>
+                            }
+                            @case ('sin-ofertas') {
+                                <span class="ficha__resultado-etiqueta"><app-icono nombre="info" /> No vendido</span>
+                                <span class="ficha__resultado-texto">La subasta cerró sin ofertas válidas.</span>
+                            }
+                            @case ('retirado') {
+                                <span class="ficha__resultado-etiqueta"><app-icono nombre="cerrar" /> Retirado de la subasta</span>
+                                <span class="ficha__resultado-texto">{{ lote.motivoRetiro || 'No se registró el motivo del retiro.' }}</span>
+                            }
+                        }
+                    </section>
+
+                    <section class="ficha__seccion">
+                        <h2 class="section-title">Descripción</h2>
+                        <p class="ficha__descripcion">{{ lote.descripcion }}</p>
+                    </section>
+
+                    <section class="ficha__seccion">
+                        <h2 class="section-title">Datos de la subasta</h2>
+                        <dl class="ficha__lista">
+                            <div><dt>Estado de conservación</dt><dd>{{ conservacion }}</dd></div>
+                            <div><dt>Precio de salida</dt><dd>{{ lote.precioSalida | currency:'MXN':'symbol-narrow':'1.0-0' }}</dd></div>
+                            <div><dt>Incremento mínimo</dt><dd>{{ lote.incrementoMinimo | currency:'MXN':'symbol-narrow':'1.0-0' }}</dd></div>
+                            <div><dt>Precio de reserva</dt><dd>{{ tieneReserva ? (lote.precioReserva | currency:'MXN':'symbol-narrow':'1.0-0') : 'Sin reserva' }}</dd></div>
+                            <div><dt>Apertura</dt><dd>{{ lote.fechaHoraApertura ? (lote.fechaHoraApertura | date:'dd/MM/yyyy HH:mm') : 'Sin programar' }}</dd></div>
+                            <div><dt>Cierre</dt><dd>{{ lote.fechaHoraCierre ? (lote.fechaHoraCierre | date:'dd/MM/yyyy HH:mm') : 'Sin programar' }}</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="ficha__seccion">
+                        <h2 class="section-title">Actividad</h2>
+                        <dl class="ficha__lista ficha__lista--cifras">
+                            <div><dt>Ofertas válidas</dt><dd>{{ ofertasValidas.length }}</dd></div>
+                            <div><dt>Postores</dt><dd>{{ totalPostores }}</dd></div>
+                            <div><dt>Rechazadas</dt><dd>{{ totalRechazadas }}</dd></div>
+                            <div><dt>Anuladas</dt><dd>{{ totalAnuladas }}</dd></div>
+                        </dl>
+                        <div class="ficha__enlaces">
+                            <a class="btn-cream btn-inline" routerLink="/admin/ofertas" [queryParams]="{ lote: lote.id }">
+                                <app-icono nombre="historial" /> Ver historial de ofertas
+                            </a>
+                            @if (lote.venta) {
+                                <a class="btn-navy btn-inline" routerLink="/admin/ventas">Ir a ventas y pagos</a>
+                            }
+                        </div>
+                    </section>
+                </div>
+            </div>
+        } @else {
         <div class="grid-two-cols">
             <!-- PANEL IZQUIERDO: FORMULARIO DE EDICIÓN -->
             <section class="cream-card" [class.cream-card--disabled]="!puedeEditar">
@@ -117,15 +209,6 @@
                     automáticamente.
                 </p>
 
-                <div *ngIf="lote.estado === 'RETIRADO'" class="retired-box">
-                    <strong>Este lote ya se encuentra RETIRADO.</strong>
-                    <p *ngIf="lote.motivoRetiro">Motivo registrado: {{ lote.motivoRetiro }}</p>
-                </div>
-
-                <div *ngIf="lote.estado === 'CERRADO'" class="retired-box">
-                    <strong>Este lote ya fue CERRADO y no puede retirarse.</strong>
-                </div>
-
                 <div *ngIf="puedeRetirar">
                     <div class="form-group">
                         <label for="motivo-retiro">Motivo oficial del retiro *</label>
@@ -144,6 +227,7 @@
                 </div>
             </section>
         </div>
+        }
     </div>
 
     <!-- MODAL DE CONFIRMACIÓN EXPLÍCITA ANTES DE RETIRAR -->
