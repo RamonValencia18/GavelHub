@@ -1,4 +1,4 @@
-import type { Lote, Oferta } from "../../dominio/lote";
+import type { Lote, Oferta } from "./lote";
 
 export interface TiempoRestante {
   dias: number; horas: number; minutos: number; segundos: number; finalizado: boolean;

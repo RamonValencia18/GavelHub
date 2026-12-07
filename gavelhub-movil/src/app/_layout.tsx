@@ -12,11 +12,13 @@ export default function RootLayout() {
                     headerStyle: { backgroundColor: colores.navy },
                     headerTintColor: colores.blanco,
                     headerTitleStyle: { fontWeight: '700' },
+                    headerShadowVisible: false,
                     contentStyle: { backgroundColor: colores.crema },
                 }}
             >
-                <Stack.Screen name="index" options={{ title: 'Subastas en Vivo' }} />
-                <Stack.Screen name="lote/[id]" options={{ title: 'Ofertas del Lote' }} />
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen name="catalogo" options={{ headerShown: false }} />
+                <Stack.Screen name="lote/[id]" options={{ title: 'Detalle del lote', headerBackTitle: 'Catálogo' }} />
             </Stack>
         </SafeAreaProvider>
     );

@@ -1,39 +1,31 @@
 import { useState } from 'react';
-import {
-    ActivityIndicator,
-    Alert,
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
-} from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Gavel, ImageOff, Lock, Minus, Plus, Trophy } from 'lucide-react-native';
 import { useLote } from '@/hooks/useLote';
 import { useAhora } from '@/hooks/useAhora';
 import { EstadoPantalla } from '@/componentes/EstadoPantalla';
 import { CuentaRegresiva } from '@/componentes/CuentaRegresiva';
 import { realizarOferta } from '@/api/oferta.service';
 import { mensajeDeError } from '@/api/cliente';
-import {
-    formatearMoneda,
-    resumenOfertas,
-    tituloLote,
-} from '@/app/utils/reglasLote';
+import { vibracion } from '@/capacidades/vibracion';
+import { avisar } from '@/componentes/dialogos';
+import { formatearFecha, formatearMoneda, ofertasValidas, resumenOfertas, tituloLote } from '@/dominio/reglasLote';
 import { colores } from '@/theme/colores';
+import { estilosDetalle as styles } from '@/estilos/DetalleLote.styles';
 
 export default function DetalleLoteScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { lote, cargando, error, recargar } = useLote(id);
     const ahora = useAhora();
+    const { bottom } = useSafeAreaInsets();
     const [fotoActiva, setFotoActiva] = useState(0);
     const [montoPuja, setMontoPuja] = useState('');
     const [enviando, setEnviando] = useState(false);
 
     if (cargando && !lote) {
-        return <EstadoPantalla tipo="cargando" titulo="Cargando ofertas del lote..." />;
+        return <EstadoPantalla tipo="cargando" titulo="Cargando lote" />;
     }
 
     if (error && !lote) {
@@ -55,346 +47,220 @@ export default function DetalleLoteScreen() {
     const tiempoRestante = new Date(lote.fechaHoraCierre).getTime() - ahora;
     const puedeOfertar = lote.estado === 'ABIERTO' && tiempoRestante > 0;
 
-    const { ofertaMayor, totalOfertas } = resumenOfertas(lote);
+    const { ofertaMayor, totalOfertas, postores } = resumenOfertas(lote);
+    const incremento = lote.incrementoMinimo ?? 500;
     const baseActual = ofertaMayor ?? lote.precioSalida;
-    const sugerido = baseActual + (lote.incrementoMinimo ?? 500);
+    const minimo = baseActual + incremento;
+    const monto = Number(montoPuja || minimo);
 
-    const ofertasLista = [...(lote.ofertas ?? [])].sort(
-        (a, b) => b.cantidad - a.cantidad
-    );
+    const ofertasLista = [...ofertasValidas(lote)].sort((a, b) => b.cantidad - a.cantidad);
     const fotos = lote.mediaList ?? [];
     const imagenSeleccionada = fotos[fotoActiva] ?? fotos[0];
 
+    const cambiarMonto = (delta: number) => {
+        const nuevo = Math.max(minimo, (Number.isFinite(monto) ? monto : minimo) + delta);
+        setMontoPuja(String(nuevo));
+        void vibracion.seleccion();
+    };
+
     const handleOfertar = async () => {
         if (new Date(lote.fechaHoraCierre).getTime() <= Date.now()) {
-            Alert.alert('Subasta cerrando', 'El tiempo para ofertar en este lote ha terminado.');
+            avisar('Subasta cerrando', 'El tiempo para ofertar en este lote ha terminado.');
             return;
         }
 
-        const valor = Number(montoPuja || sugerido);
-        if (!Number.isFinite(valor) || valor <= 0) {
-            Alert.alert('Monto inválido', 'Ingresa una cantidad numérica válida.');
+        if (!Number.isFinite(monto) || monto <= 0) {
+            void vibracion.error();
+            avisar('Monto inválido', 'Ingresa una cantidad numérica válida.');
+            return;
+        }
+
+        if (monto < minimo) {
+            void vibracion.error();
+            avisar('Oferta muy baja', `La oferta mínima es de ${formatearMoneda(minimo)}.`);
             return;
         }
 
         try {
             setEnviando(true);
-            await realizarOferta(lote.id, valor);
+            await realizarOferta(lote.id, monto);
             setMontoPuja('');
             await recargar();
-            Alert.alert('Oferta registrada', `Tu puja por ${formatearMoneda(valor)} fue aceptada.`);
+            void vibracion.exito();
+            avisar('Oferta registrada', `Tu oferta de ${formatearMoneda(monto)} quedó registrada.`);
         } catch (err) {
-            Alert.alert('No se pudo ofertar', mensajeDeError(err));
+            void vibracion.error();
+            avisar('No se pudo ofertar', mensajeDeError(err));
         } finally {
             setEnviando(false);
         }
     };
 
     return (
-        <ScrollView style={styles.contenedor} contentContainerStyle={styles.scrollContenido}>
-            <View style={styles.cabeceraLote}>
-                {imagenSeleccionada && (
-                    <View style={styles.galeriaBloque}>
-                        <Image source={{ uri: imagenSeleccionada.url }} style={styles.fotoPrincipal} />
-                        {fotos.length > 1 && (
-                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.miniaturasFila}>
-                                {fotos.map((item, idx) => (
-                                    <Pressable
-                                        key={item.id}
-                                        onPress={() => setFotoActiva(idx)}
-                                        style={[
-                                            styles.miniaturaCaja,
-                                            idx === fotoActiva && styles.miniaturaActiva,
-                                        ]}
-                                    >
-                                        <Image source={{ uri: item.url }} style={styles.miniaturaImg} />
-                                        {!!item.descripcion && (
-                                            <Text style={styles.miniaturaLabel} numberOfLines={1}>
-                                                {item.descripcion}
-                                            </Text>
-                                        )}
-                                    </Pressable>
-                                ))}
-                            </ScrollView>
-                        )}
+        <ScrollView
+            style={styles.contenedor}
+            contentContainerStyle={{ paddingBottom: bottom + 32 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+        >
+            <View style={styles.galeria}>
+                {imagenSeleccionada ? (
+                    <Image source={{ uri: imagenSeleccionada.url }} style={styles.fotoPrincipal} />
+                ) : (
+                    <View style={styles.sinFoto}>
+                        <ImageOff size={32} color={colores.textoSuave} />
+                        <Text style={styles.sinFotoTexto}>Sin fotografía</Text>
                     </View>
                 )}
+            </View>
 
+            {fotos.length > 1 && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.miniaturas}>
+                    {fotos.map((item, idx) => (
+                        <Pressable
+                            key={item.id}
+                            onPress={() => { setFotoActiva(idx); void vibracion.seleccion(); }}
+                            style={[styles.miniatura, idx === fotoActiva && styles.miniaturaActiva]}
+                            accessibilityRole="button"
+                            accessibilityLabel={item.descripcion || `Foto ${idx + 1}`}
+                        >
+                            <Image source={{ uri: item.url }} style={styles.miniaturaImg} />
+                        </Pressable>
+                    ))}
+                </ScrollView>
+            )}
+
+            <View style={styles.cuerpo}>
                 <Text style={styles.titulo}>{tituloLote(lote.descripcion)}</Text>
+                {lote.estadoConservacion ? (
+                    <Text style={styles.subtitulo}>Estado de conservación · {lote.estadoConservacion}</Text>
+                ) : null}
 
-                <View style={styles.filaMetricas}>
-                    <View style={styles.cajaMetrica}>
-                        <Text style={styles.labelMetrica}>OFERTA ACTUAL</Text>
-                        <Text style={styles.valorOro}>{formatearMoneda(baseActual)}</Text>
-                    </View>
-                    <View style={styles.cajaMetrica}>
-                        <Text style={styles.labelMetrica}>TOTAL PUJAS</Text>
-                        <Text style={styles.valorNavy}>{totalOfertas}</Text>
+                <View style={styles.precioCaja}>
+                    <Text style={styles.precioEtiqueta}>{ofertaMayor !== undefined ? 'Oferta actual' : 'Precio de salida'}</Text>
+                    <Text style={styles.precioValor}>{formatearMoneda(baseActual)}</Text>
+                    <View style={styles.metricas}>
+                        <View style={styles.metrica}>
+                            <Text style={styles.metricaValor}>{totalOfertas}</Text>
+                            <Text style={styles.metricaEtiqueta}>{totalOfertas === 1 ? 'oferta' : 'ofertas'}</Text>
+                        </View>
+                        <View style={styles.metricaSeparador} />
+                        <View style={styles.metrica}>
+                            <Text style={styles.metricaValor}>{postores}</Text>
+                            <Text style={styles.metricaEtiqueta}>{postores === 1 ? 'postor' : 'postores'}</Text>
+                        </View>
+                        <View style={styles.metricaSeparador} />
+                        <View style={styles.metrica}>
+                            <Text style={styles.metricaValor}>{formatearMoneda(incremento)}</Text>
+                            <Text style={styles.metricaEtiqueta}>incremento</Text>
+                        </View>
                     </View>
                 </View>
 
                 {lote.estado === 'ABIERTO' && (
-                    <CuentaRegresiva cierre={lote.fechaHoraCierre} />
+                    <View style={styles.cuenta}>
+                        <CuentaRegresiva cierre={lote.fechaHoraCierre} variante="pastilla" />
+                    </View>
                 )}
-            </View>
 
-            {puedeOfertar ? (
-                <View style={styles.consolaPuja}>
-                    <Text style={styles.labelPuja}>
-                        REALIZAR OFERTA (Mínimo sugerido: {formatearMoneda(sugerido)})
-                    </Text>
-                    <View style={styles.filaInputPuja}>
-                        <TextInput
-                            style={styles.inputPuja}
-                            keyboardType="numeric"
-                            placeholder={String(sugerido)}
-                            placeholderTextColor={colores.textoSuave}
-                            value={montoPuja}
-                            onChangeText={setMontoPuja}
-                            editable={!enviando}
-                        />
+                {puedeOfertar ? (
+                    <View style={styles.consola}>
+                        <Text style={styles.consolaTitulo}>Tu oferta</Text>
+                        <Text style={styles.consolaAyuda}>Mínimo {formatearMoneda(minimo)}</Text>
+
+                        <View style={styles.stepper}>
+                            <Pressable
+                                style={({ pressed }) => [styles.stepperBoton, pressed && styles.presionado, monto <= minimo && styles.deshabilitado]}
+                                onPress={() => cambiarMonto(-incremento)}
+                                disabled={enviando || monto <= minimo}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Bajar ${formatearMoneda(incremento)}`}
+                            >
+                                <Minus size={22} color={colores.navy} strokeWidth={2.4} />
+                            </Pressable>
+                            <TextInput
+                                style={styles.stepperInput}
+                                keyboardType="numeric"
+                                value={montoPuja}
+                                placeholder={String(minimo)}
+                                placeholderTextColor={colores.navy}
+                                onChangeText={(t) => setMontoPuja(t.replace(/[^0-9]/g, ''))}
+                                editable={!enviando}
+                                accessibilityLabel="Monto de la oferta"
+                            />
+                            <Pressable
+                                style={({ pressed }) => [styles.stepperBoton, pressed && styles.presionado]}
+                                onPress={() => cambiarMonto(incremento)}
+                                disabled={enviando}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Subir ${formatearMoneda(incremento)}`}
+                            >
+                                <Plus size={22} color={colores.navy} strokeWidth={2.4} />
+                            </Pressable>
+                        </View>
+
                         <Pressable
-                            style={({ pressed }) => [
-                                styles.botonOfertar,
-                                (pressed || enviando) && { opacity: 0.8 },
-                            ]}
+                            style={({ pressed }) => [styles.botonOfertar, pressed && styles.presionado, enviando && styles.deshabilitado]}
                             onPress={() => void handleOfertar()}
                             disabled={enviando}
+                            accessibilityRole="button"
+                            accessibilityState={{ busy: enviando }}
                         >
                             {enviando ? (
-                                <ActivityIndicator color={colores.blanco} />
+                                <ActivityIndicator color={colores.navy} />
                             ) : (
-                                <Text style={styles.textoBotonOfertar}>Ofertar</Text>
+                                <>
+                                    <Gavel size={20} color={colores.navy} strokeWidth={2.4} />
+                                    <Text style={styles.botonOfertarTexto}>
+                                        Ofertar {formatearMoneda(Number.isFinite(monto) ? monto : minimo)}
+                                    </Text>
+                                </>
                             )}
                         </Pressable>
                     </View>
-                </View>
-            ) : (
-                <View style={styles.avisoCerrado}>
-                    <Text style={styles.textoAvisoCerrado}>
-                        La recepción de ofertas para este lote ha finalizado.
-                    </Text>
-                </View>
-            )}
-
-            <Text style={styles.seccionTitulo}>Historial de Ofertas en Vivo</Text>
-
-            {ofertasLista.length === 0 ? (
-                <Text style={styles.vacioTexto}>
-                    Aún no hay ofertas registradas para este lote.
-                </Text>
-            ) : (
-                ofertasLista.map((item, index) => (
-                    <View
-                        key={item.id}
-                        style={[
-                            styles.tarjetaOferta,
-                            index === 0 && styles.tarjetaOfertaLider,
-                        ]}
-                    >
-                        <View style={styles.filaEntre}>
-                            <Text style={styles.monto}>{formatearMoneda(item.cantidad)}</Text>
-                            <Text style={styles.estadoBadge}>
-                                {index === 0 ? 'OFERTA LÍDER' : item.estado}
-                            </Text>
-                        </View>
-                        <Text style={styles.meta}>
-                            Postor #{item.usuarioId.slice(0, 6)}
+                ) : (
+                    <View style={styles.avisoCerrado}>
+                        <Lock size={18} color={colores.textoSuave} />
+                        <Text style={styles.avisoCerradoTexto}>
+                            {lote.estado === 'PUBLICADO'
+                                ? `La subasta abre el ${formatearFecha(lote.fechaHoraApertura)}.`
+                                : 'La recepción de ofertas para este lote ha terminado.'}
                         </Text>
                     </View>
-                ))
-            )}
+                )}
+
+                <View style={styles.seccion}>
+                    <Text style={styles.seccionTitulo}>Historial de ofertas</Text>
+                    {error && <Text style={styles.avisoConexion}>Sin conexión, mostrando los últimos datos</Text>}
+                </View>
+
+                {ofertasLista.length === 0 ? (
+                    <View style={styles.vacio}>
+                        <Text style={styles.vacioTexto}>Todavía no hay ofertas. La primera arranca desde el precio de salida.</Text>
+                    </View>
+                ) : (
+                    ofertasLista.map((item, index) => {
+                        const lider = index === 0;
+                        return (
+                            <View key={item.id} style={[styles.oferta, lider && styles.ofertaLider]}>
+                                <View style={[styles.posicion, lider && styles.posicionLider]}>
+                                    {lider
+                                        ? <Trophy size={16} color={colores.navy} strokeWidth={2.4} />
+                                        : <Text style={styles.posicionTexto}>{index + 1}</Text>}
+                                </View>
+                                <View style={styles.ofertaInfo}>
+                                    <Text style={styles.ofertaPostor}>Postor {item.usuarioId.slice(0, 4).toUpperCase()}</Text>
+                                    <Text style={styles.ofertaFecha}>{formatearFecha(item.fechaHora)}</Text>
+                                </View>
+                                <View style={styles.ofertaDerecha}>
+                                    <Text style={[styles.ofertaMonto, lider && styles.ofertaMontoLider]}>{formatearMoneda(item.cantidad)}</Text>
+                                    {lider && <Text style={styles.ofertaLiderTexto}>Ganando</Text>}
+                                </View>
+                            </View>
+                        );
+                    })
+                )}
+            </View>
         </ScrollView>
     );
 }
-const styles = StyleSheet.create({
-    contenedor: {
-        flex: 1,
-        backgroundColor: colores.crema,
-    },
-    scrollContenido: {
-        padding: 14,
-        paddingBottom: 28,
-    },
-    cabeceraLote: {
-        backgroundColor: colores.blanco,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        padding: 14,
-        marginBottom: 14,
-    },
-    galeriaBloque: {
-        marginBottom: 12,
-    },
-    fotoPrincipal: {
-        width: '100%',
-        height: 200,
-        borderRadius: 10,
-        backgroundColor: '#ece7de',
-        resizeMode: 'cover',
-    },
-    miniaturasFila: {
-        marginTop: 8,
-    },
-    miniaturaCaja: {
-        width: 72,
-        marginRight: 8,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        padding: 4,
-        alignItems: 'center',
-        backgroundColor: colores.crema,
-    },
-    miniaturaActiva: {
-        borderColor: colores.dorado,
-        borderWidth: 2,
-    },
-    miniaturaImg: {
-        width: 60,
-        height: 44,
-        borderRadius: 6,
-        resizeMode: 'cover',
-    },
-    miniaturaLabel: {
-        fontSize: 10,
-        color: colores.textoSuave,
-        marginTop: 3,
-    },
-    titulo: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: colores.texto,
-        marginBottom: 12,
-    },
-    filaMetricas: {
-        flexDirection: 'row',
-        gap: 10,
-        marginBottom: 10,
-    },
-    cajaMetrica: {
-        flex: 1,
-        backgroundColor: colores.crema,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        padding: 10,
-    },
-    labelMetrica: {
-        fontSize: 10,
-        fontWeight: '700',
-        color: colores.textoSuave,
-        marginBottom: 2,
-    },
-    valorOro: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: colores.doradoTexto,
-    },
-    valorNavy: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: colores.navy,
-    },
-    consolaPuja: {
-        backgroundColor: colores.blanco,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: colores.dorado,
-        padding: 14,
-        marginBottom: 16,
-    },
-    labelPuja: {
-        fontSize: 11,
-        fontWeight: '700',
-        color: colores.textoSuave,
-        marginBottom: 8,
-    },
-    filaInputPuja: {
-        flexDirection: 'row',
-        gap: 10,
-    },
-    inputPuja: {
-        flex: 1,
-        backgroundColor: colores.crema,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        borderRadius: 10,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-        fontSize: 16,
-        fontWeight: '700',
-        color: colores.texto,
-    },
-    botonOfertar: {
-        backgroundColor: colores.navy,
-        borderRadius: 10,
-        paddingHorizontal: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    textoBotonOfertar: {
-        color: colores.blanco,
-        fontSize: 15,
-        fontWeight: '700',
-    },
-    avisoCerrado: {
-        backgroundColor: '#f3efe6',
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        padding: 12,
-        marginBottom: 16,
-        alignItems: 'center',
-    },
-    textoAvisoCerrado: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: colores.textoSuave,
-    },
-    seccionTitulo: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: colores.textoSuave,
-        marginBottom: 8,
-        textTransform: 'uppercase',
-    },
-    tarjetaOferta: {
-        backgroundColor: colores.blanco,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: colores.borde,
-        padding: 14,
-        marginBottom: 8,
-    },
-    tarjetaOfertaLider: {
-        borderColor: colores.dorado,
-        backgroundColor: '#fefcf7',
-    },
-    filaEntre: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 4,
-    },
-    monto: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: colores.texto,
-    },
-    estadoBadge: {
-        fontSize: 11,
-        fontWeight: '700',
-        color: colores.doradoTexto,
-    },
-    meta: {
-        fontSize: 12,
-        color: colores.textoSuave,
-    },
-    vacioTexto: {
-        textAlign: 'center',
-        color: colores.textoSuave,
-        marginTop: 20,
-        fontSize: 13,
-    },
-});
