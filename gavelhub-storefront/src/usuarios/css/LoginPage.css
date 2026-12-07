@@ -2,7 +2,7 @@
 
 .auth-brand__kicker {
     display: inline-block;
-    font-family: var(--font-mono, "JetBrains Mono", monospace);
+    font-variant-numeric: tabular-nums;
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -54,7 +54,7 @@
 }
 
 .auth-field__helper-mono {
-    font-family: var(--font-mono, "JetBrains Mono", monospace);
+    font-variant-numeric: tabular-nums;
     font-size: 0.72rem;
     color: #65676e;
     margin-top: 0.35rem;

@@ -31,7 +31,7 @@ export class MonitorMartilleroGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarMonitor();
-    // Cada segundo actualiza la cuenta regresiva y cada 30 vuelve a pedir los lotes
+    // Actualiza la cuenta regresiva cada segundo
     this.reloj = setInterval(() => this.tic(), 1000);
   }
 

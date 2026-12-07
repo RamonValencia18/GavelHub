@@ -23,7 +23,7 @@ export const LotesFilterBar: React.FC<LotesFilterBarProps> = ({
     { value: 'TODOS', label: 'Todos los lotes' },
     { value: 'ABIERTO', label: 'Abiertos' },
     { value: 'PUBLICADO', label: 'Abren pronto' },
-    { value: 'CERRADO', label: 'Cerrados' },
+    { value: 'CERRADO', label: 'Finalizados' },
   ];
 
   return (
@@ -48,8 +48,8 @@ export const LotesFilterBar: React.FC<LotesFilterBarProps> = ({
           onChange={(e) => onOrdenChange(e.target.value)}
         >
           <option value="proximo">Cierre más próximo</option>
-          <option value="precio-menor">Precio: menor a mayor</option>
-          <option value="precio-mayor">Precio: mayor a menor</option>
+          <option value="precio-menor">Precio más bajo</option>
+          <option value="precio-mayor">Precio más alto</option>
         </select>
       </div>
 

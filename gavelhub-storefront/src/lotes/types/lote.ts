@@ -14,6 +14,7 @@ export interface Lote {
   id: string;
   descripcion: string;
   categoria?: string | null;
+  estadoConservacion?: string | null;
   estado: EstadoLote;
   precioSalida: number;
   incrementoMinimo: number;

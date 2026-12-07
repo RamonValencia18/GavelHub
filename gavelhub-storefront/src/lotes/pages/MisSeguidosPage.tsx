@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Heart, Search } from 'lucide-react';
 import { LoteCard } from '../components/LoteCard';
 import type { Lote } from '../types/lote';
@@ -23,7 +23,6 @@ function leerSeguidos(): { lotes: Lote[]; hayIdsAntiguos: boolean } {
 }
 
 export const MisSeguidosPage: React.FC = () => {
-  const navigate = useNavigate();
   const [seguimientoInicial] = useState(leerSeguidos);
   const [lotes, setLotes] = useState<Lote[]>(seguimientoInicial.lotes);
 
@@ -36,11 +35,13 @@ export const MisSeguidosPage: React.FC = () => {
   return (
     <div className="explorar-lotes-container">
       <header className="catalog-header">
-        <span className="catalog-header__eyebrow">Colección personal</span>
-        <h1 className="catalog-header__title">Mis lotes seguidos</h1>
-        <p className="catalog-header__subtitle">
-          Tus lotes guardados en este dispositivo, disponibles incluso sin consultar el servicio.
-        </p>
+        <div>
+          <span className="catalog-header__eyebrow">Colección personal</span>
+          <h1 className="catalog-header__title">Mis lotes seguidos</h1>
+          <p className="catalog-header__subtitle">
+            Los lotes que marcaste con estrella. Se guardan en este dispositivo.
+          </p>
+        </div>
       </header>
 
       {lotes.length === 0 && (
@@ -50,7 +51,7 @@ export const MisSeguidosPage: React.FC = () => {
           <p>
             {seguimientoInicial.hayIdsAntiguos
               ? 'Tus favoritos anteriores solo guardaban identificadores. Abre el catálogo para actualizar su información y vuelve a seguir los lotes que quieras conservar aquí.'
-              : 'Cuando sigas un lote desde el catálogo, aparecerá aquí guardado en este dispositivo.'}
+              : 'Marca con la estrella los lotes que te interesen y los encontrarás aquí.'}
           </p>
           <Link to="/lotes" className="btn-retry">Explorar lotes</Link>
         </div>
@@ -67,7 +68,6 @@ export const MisSeguidosPage: React.FC = () => {
                 key={lote.id}
                 lote={lote}
                 esFavorito
-                onVerDetalle={(id) => navigate(`/lotes/${id}`)}
                 onToggleFavorito={quitar}
               />
             ))}

@@ -72,7 +72,7 @@
 }
 
 .lote-info-panel__title {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   color: var(--color-primary);
   font-family: var(--font-serif);
   font-size: clamp(1.7rem, 3.5vw, 2.45rem);
@@ -109,14 +109,62 @@
 
 .spec-card__value {
   color: var(--color-primary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.12rem;
   font-weight: 800;
 }
 
 .lote-detalle-right {
-  position: relative;
+  position: sticky;
+  top: 96px;
   min-width: 0;
+}
+
+.lote-info-panel__descripcion {
+  margin: -0.6rem 0 1.5rem;
+  color: #3f4855;
+  font-size: 1rem;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.lote-ficha {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 1.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.lote-ficha div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lote-ficha dt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.lote-ficha dd {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.lote-ficha__nota {
+  margin: 1.1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .lote-ficha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .lote-state {
@@ -255,9 +303,15 @@
     grid-template-columns: 1fr;
   }
 
-  .lote-detalle-right {
-    order: -1;
+  /* En móvil la consola va después de la galería */
+  .lote-detalle-left {
+    display: contents;
   }
+
+  .lote-detalle-left > :nth-child(1) { order: 1; }
+  .lote-detalle-right { position: static; order: 2; }
+  .lote-detalle-left > :nth-child(2) { order: 3; }
+  .lote-detalle-left > :nth-child(3) { order: 4; }
 }
 
 @media (max-width: 640px) {

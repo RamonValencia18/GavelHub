@@ -53,7 +53,7 @@ export class LoteEditarRetirarComponent implements OnInit {
 
     ngOnInit(): void {
         this.loteId = this.route.snapshot.paramMap.get('id') ?? '';
-        // Si el id no es un UUID ni se consulta, la API respondería 400
+        // Sin formato UUID se muestra no encontrado
         if (!UUID.test(this.loteId)) {
             this.cargando = false;
             this.noEncontrado = true;
@@ -140,7 +140,6 @@ export class LoteEditarRetirarComponent implements OnInit {
         return !!this.lote && this.lote.precioReserva > 0;
     }
 
-    // Resultado de la subasta para la ficha de un lote cerrado o retirado
     get resultado(): 'adjudicado' | 'sin-ofertas' | 'bajo-reserva' | 'retirado' {
         if (this.lote?.estado === 'RETIRADO') return 'retirado';
         if (this.lote?.venta) return 'adjudicado';

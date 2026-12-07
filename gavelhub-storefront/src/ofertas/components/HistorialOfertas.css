@@ -158,7 +158,7 @@
 .bid-history__amount-cell {
   padding: 0.85rem 0.9rem;
   color: var(--color-primary, #132238);
-  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
   font-weight: 750;
   white-space: nowrap;
@@ -171,7 +171,7 @@
 .bid-history__time-cell {
   padding: 0.85rem 0.9rem;
   color: var(--color-text-muted, #6b7280);
-  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.74rem;
   white-space: nowrap;
 }
@@ -241,4 +241,28 @@
   .hidden-mobile {
     display: none;
   }
+}
+
+.bid-history__tu {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-primary, #132238);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}
+
+.bid-history__row--nueva td {
+  animation: oferta-nueva 3s ease-out;
+}
+
+@keyframes oferta-nueva {
+  0%, 35% { background: #fbefd2; }
+  100% { background: transparent; }
+}
+
+.bid-history__time-cell {
+  white-space: nowrap;
 }

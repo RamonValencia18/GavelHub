@@ -7,6 +7,7 @@ interface HistorialOfertasProps {
   ofertas?: Oferta[];
   precioSalida: number;
   usuarioActualId?: string;
+  ofertaResaltadaId?: string | null;
   onRecargar?: () => Promise<void> | void;
 }
 
@@ -14,6 +15,7 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
   ofertas = [],
   precioSalida,
   usuarioActualId,
+  ofertaResaltadaId,
   onRecargar,
 }) => {
   const [actualizando, setActualizando] = useState<boolean>(false);
@@ -27,11 +29,20 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
   };
 
   const formatearHora = (fechaHora: string | Date) => {
-    return new Date(fechaHora).toLocaleTimeString('es-MX', {
+    return new Intl.DateTimeFormat('es-MX', {
+      day: 'numeric',
+      month: 'short',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-    }) + ' UTC-6';
+    }).format(new Date(fechaHora));
+  };
+
+  const ETIQUETAS: Record<string, string> = {
+    SUPERADA: 'Superada',
+    RECHAZADA: 'Rechazada',
+    ANULADA: 'Anulada',
+    ACEPTADA: 'Vigente',
   };
 
   const handleRecargarManual = async () => {
@@ -52,10 +63,10 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
         <div>
           <div className="bid-history__title-block">
             <span className="bid-history__gavel-icon"><Gavel size={17} /></span>
-            <h2 className="bid-history__title">Historial público de ofertas</h2>
+            <h2 className="bid-history__title">Historial de ofertas</h2>
           </div>
           <p className="bid-history__subtitle">
-            Registro ordenado por hora exacta de recepción de ofertas.
+            Todas las ofertas en el orden en que llegaron al servidor.
           </p>
         </div>
 
@@ -81,7 +92,7 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
             <tr>
               <th>Participante</th>
               <th className="text-right">Monto</th>
-              <th className="hidden-mobile">Hora exacta</th>
+              <th className="hidden-mobile">Recibida</th>
               <th className="text-right">Estado</th>
             </tr>
           </thead>
@@ -89,7 +100,7 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
             {ofertas.length === 0 && (
               <tr className="bid-history__empty-row">
                 <td colSpan={4}>
-                  Aún no hay ofertas para este lote. Puedes iniciar la subasta con la primera postura.
+                  Todavía no hay ofertas. La primera arranca desde el precio de salida.
                 </td>
               </tr>
             )}
@@ -102,6 +113,8 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
                   key={oferta.id}
                   className={`bid-history__row ${
                     esLider ? 'bid-history__row--winning' : ''
+                  } ${esMio ? 'bid-history__row--mia' : ''} ${
+                    oferta.id === ofertaResaltadaId ? 'bid-history__row--nueva' : ''
                   }`}
                 >
                   <td className="bid-history__user-cell">
@@ -109,9 +122,8 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
                       <span className="bid-history__indicator"></span>
                     )}
                     <span className="bid-history__user-name">
-                      {esMio
-                        ? `Postor #${oferta.usuarioId ? oferta.usuarioId.slice(0, 4) : 'Tú'} (Tú)`
-                        : `Postor #${oferta.usuarioId ? oferta.usuarioId.slice(0, 4) : 'Anon'}`}
+                      {`Postor ${oferta.usuarioId ? oferta.usuarioId.slice(0, 4).toUpperCase() : ''}`}
+                      {esMio && <span className="bid-history__tu">Tú</span>}
                     </span>
                   </td>
 
@@ -131,7 +143,7 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
                       </span>
                     ) : (
                       <span className="badge-status badge-status--outbid">
-                        {oferta.estado || 'SUPERADA'}
+                        {ETIQUETAS[oferta.estado] ?? 'Superada'}
                       </span>
                     )}
                   </td>
@@ -141,13 +153,13 @@ export const HistorialOfertas: React.FC<HistorialOfertasProps> = ({
 
             {/* Fila base de la subasta */}
             <tr className="bid-history__row bid-history__row--base">
-              <td className="bid-history__user-cell">Oferta inicial</td>
+              <td className="bid-history__user-cell">Precio de salida</td>
               <td className="bid-history__amount-cell">
                 {formatearMoneda(precioSalida)}
               </td>
-              <td className="bid-history__time-cell hidden-mobile">--:--:--</td>
+              <td className="bid-history__time-cell hidden-mobile"></td>
               <td className="bid-history__status-cell text-right">
-                <span className="badge-status badge-status--base">Base</span>
+                <span className="badge-status badge-status--base">Inicio</span>
               </td>
             </tr>
           </tbody>

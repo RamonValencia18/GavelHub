@@ -21,7 +21,7 @@ export const GaleriaEspecimen: React.FC<GaleriaEspecimenProps> = ({
         {imagenActual ? (
           <img
             src={imagenActual}
-            alt={descripcion}
+            alt={mediaList[indiceSeleccionado]?.descripcion || descripcion}
             className="specimen-gallery__main-image"
           />
         ) : (

@@ -4,8 +4,6 @@
   border-radius: 16px;
   padding: 1.5rem;
   box-shadow: var(--shadow-md, 0 4px 16px rgba(0, 9, 34, 0.08));
-  position: sticky;
-  top: 90px;
 }
 
 .bidding-console__header {
@@ -60,7 +58,7 @@
 
 .timer-unit__value {
   display: block;
-  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 1.25rem;
   color: var(--color-primary, #000922);
@@ -120,7 +118,7 @@
 
 .bidding-console__timer strong {
   color: var(--color-primary, #000922);
-  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 0.9rem;
 }
 
@@ -187,7 +185,7 @@
   border: none;
   background: transparent !important; /* <--- Fuerza el fondo transparente */
   color: var(--color-primary, #000922) !important; /* <--- Texto en azul marino */
-  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 1.15rem;
   outline: none;
@@ -355,7 +353,7 @@
 
 .bidding-console__min-required strong {
   color: var(--color-primary, #132238);
-  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
 }
 
 .bidding-console__timer {
@@ -443,4 +441,58 @@
   .bidding-console__timer strong {
     text-align: left;
   }
+}
+.bidding-console__conteo {
+  color: var(--color-text-muted, #6b7280);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bidding-console__timer strong {
+  font-size: 0.98rem;
+}
+
+.bidding-console__timer--urgente {
+  border-color: #f1c9bf;
+  background: #fdf0ec;
+  color: #a3341f;
+}
+
+.bidding-console__timer--urgente strong {
+  color: #a3341f;
+}
+
+.bidding-console__alert-success p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.bidding-console__alert-success svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.bidding-console__acceso {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bidding-console__acceso p {
+  margin: 0;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.bidding-console__acceso .btn-submit-bid {
+  text-decoration: none;
+}
+
+.bidding-console__registro {
+  color: var(--color-primary, #132238);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
 }

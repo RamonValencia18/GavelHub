@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { isAxiosError } from 'axios';
-import { AlertTriangle, Search, X } from 'lucide-react';
+import { AlertTriangle, Search } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
 import { obtenerLote } from '../services/lotesService';
 import { ofertasService } from '../../ofertas/services/ofertasService';
@@ -10,36 +10,50 @@ import { ConsolaOferta } from '../../ofertas/components/ConsolaOferta';
 import type { Lote } from '../types/lote';
 import type { Oferta } from '../../ofertas/types/oferta';
 import { useAuth } from '../../features/auth/context/AuthContext';
+import { formatCurrency } from '../../common/utils/formatters';
+import { formatearFecha, tituloLote } from '../../common/utils/loteUtils';
 import '../css/DetalleLotePage.css';
 
 export const DetalleLotePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { usuario } = useAuth();
+  const { usuario, estaAutenticado } = useAuth();
 
   const [lote, setLote] = useState<Lote | null>(null);
   const [ofertas, setOfertas] = useState<Oferta[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Estado para la confirmación explícita en la pantalla del detalle
-  const [mensajeConfirmacion, setMensajeConfirmacion] = useState<string | null>(null);
+  // Oferta propia que se resalta tras ofertar
+  const [ofertaResaltadaId, setOfertaResaltadaId] = useState<string | null>(null);
 
   // Función para obtener el lote y sus ofertas desde el backend NestJS (Observer)
-  const cargarDetalleYOfertas = useCallback(async () => {
+  // silencioso recarga sin mostrar la pantalla de carga
+  const cargarDetalleYOfertas = useCallback(async (silencioso = false) => {
     if (!id) return;
 
     try {
-      setCargando(true);
+      if (!silencioso) setCargando(true);
       setError(null);
 
       // 1. Petición HTTP real para obtener los datos del lote
-      setLote(await obtenerLote(id));
+      const datosLote = await obtenerLote(id);
+      setLote(datosLote);
 
-      // 2. Petición HTTP real para obtener el historial de ofertas
+      // Sin sesión se usan las ofertas públicas del lote
+      const publicas = (datosLote.ofertas ?? [])
+        .filter((o) => o.estado === 'ACEPTADA' || o.estado === 'SUPERADA')
+        .sort((a, b) => b.cantidad - a.cantidad);
+      if (!estaAutenticado) {
+        setOfertas(publicas);
+        return publicas;
+      }
       try {
-        setOfertas(await ofertasService.obtenerHistorialPorLote(id));
+        const historial = await ofertasService.obtenerHistorialPorLote(id);
+        setOfertas(historial);
+        return historial;
       } catch {
-        setOfertas([]);
+        setOfertas(publicas);
+        return publicas;
       }
     } catch (err: unknown) {
       console.error('Error al consultar el lote:', err);
@@ -51,7 +65,7 @@ export const DetalleLotePage: React.FC = () => {
     } finally {
       setCargando(false);
     }
-  }, [id]);
+  }, [id, estaAutenticado]);
 
   useEffect(() => {
     if (id) {
@@ -60,58 +74,36 @@ export const DetalleLotePage: React.FC = () => {
   }, [id, cargarDetalleYOfertas]);
 
   // Manejador del evento de oferta exitosa
-  const handleOfertaExitosa = () => {
-    // 1. Re-consultar los datos del backend para actualizar el historial en vivo
-    cargarDetalleYOfertas();
-
-    // 2. Desplegar el mensaje de confirmación explícito en el encabezado del detalle
-    setMensajeConfirmacion('¡Su postura ha sido registrada y validada oficialmente por el servidor central!');
-
-    // Ocultar la confirmación automáticamente después de 6 segundos
-    setTimeout(() => {
-      setMensajeConfirmacion(null);
-    }, 6000);
+  const handleOfertaExitosa = async () => {
+    const historial = await cargarDetalleYOfertas(true);
+    const mia = historial?.find((oferta) => oferta.usuarioId === usuario?.id);
+    if (mia) {
+      setOfertaResaltadaId(mia.id);
+      window.setTimeout(() => setOfertaResaltadaId(null), 3000);
+    }
   };
 
-  // Extraer el monto de la oferta más alta
-  const ofertaMasAlta = ofertas.length > 0
-    ? Math.max(...ofertas.map((o) => o.cantidad || 0))
+  const ofertasValidas = ofertas.filter((o) => o.estado === 'ACEPTADA' || o.estado === 'SUPERADA');
+  const ofertaMasAlta = ofertasValidas.length > 0
+    ? Math.max(...ofertasValidas.map((o) => o.cantidad || 0))
     : undefined;
+  const titulo = lote ? tituloLote(lote.descripcion) : '';
+  const descripcionExtra = lote && lote.descripcion.trim() !== titulo ? lote.descripcion.trim() : null;
 
   return (
     <div className="lote-detalle-page">
       {/* Miga de pan / Breadcrumbs */}
       <nav className="breadcrumbs">
-        <Link to="/" className="breadcrumbs__link">Inicio</Link>
-        <span className="breadcrumbs__separator">›</span>
-        <Link to="/lotes" className="breadcrumbs__link">Explorar</Link>
-        <span className="breadcrumbs__separator">›</span>
-        <span className="breadcrumbs__current">Detalle del lote</span>
+        <Link to="/lotes" className="breadcrumbs__link">Explorar lotes</Link>
+        <span className="breadcrumbs__separator" aria-hidden="true">›</span>
+        <span className="breadcrumbs__current" aria-current="page">{titulo || 'Lote'}</span>
       </nav>
-
-      {/* BANNER DE CONFIRMACIÓN DE PUJA EXITOSA */}
-      {mensajeConfirmacion && (
-        <div className="lote-confirmacion-banner">
-          <div className="lote-confirmacion-banner__copy">
-            <strong>Postura confirmada</strong>
-            <span>{mensajeConfirmacion}</span>
-          </div>
-          <button
-            type="button"
-            className="lote-confirmacion-banner__close"
-            onClick={() => setMensajeConfirmacion(null)}
-            aria-label="Cerrar confirmación"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
 
       {/* CASO 1: CARGANDO */}
       {cargando && (
         <div className="lote-state lote-state--loading">
           <div className="spinner"></div>
-          <p>Cargando expediente del lote...</p>
+          <p>Cargando lote...</p>
         </div>
       )}
 
@@ -119,7 +111,7 @@ export const DetalleLotePage: React.FC = () => {
       {!cargando && error && (
         <div className="lote-state lote-state--error">
           <span className="lote-state__icon"><AlertTriangle size={22} /></span>
-          <h3>Error de Conexión</h3>
+          <h3>No pudimos abrir este lote</h3>
           <p>{error}</p>
         </div>
       )}
@@ -145,30 +137,49 @@ export const DetalleLotePage: React.FC = () => {
             />
 
             <section className="lote-info-panel">
-              <span className="lote-info-panel__category">{lote.categoria || 'Colección certificada'}</span>
-              <h1 className="lote-info-panel__title">{lote.descripcion}</h1>
+              {lote.categoria && <span className="lote-info-panel__category">{lote.categoria}</span>}
+              <h1 className="lote-info-panel__title">{titulo}</h1>
+              {descripcionExtra && <p className="lote-info-panel__descripcion">{descripcionExtra}</p>}
 
-              <div className="lote-info-panel__specs">
-                <div className="spec-card">
-                  <span className="spec-card__label">Precio de Salida</span>
-                  <strong className="spec-card__value">
-                    ${lote.precioSalida.toLocaleString('es-MX')} MXN
-                  </strong>
+              <dl className="lote-ficha">
+                <div>
+                  <dt>Estado de conservación</dt>
+                  <dd>{lote.estadoConservacion || 'Sin especificar'}</dd>
                 </div>
-                <div className="spec-card">
-                  <span className="spec-card__label">Incremento Mínimo</span>
-                  <strong className="spec-card__value">
-                    ${lote.incrementoMinimo.toLocaleString('es-MX')} MXN
-                  </strong>
+                <div>
+                  <dt>Precio de salida</dt>
+                  <dd className="num">{formatCurrency(lote.precioSalida)}</dd>
                 </div>
-              </div>
+                <div>
+                  <dt>Incremento mínimo</dt>
+                  <dd className="num">{formatCurrency(lote.incrementoMinimo)}</dd>
+                </div>
+                <div>
+                  <dt>Precio de reserva</dt>
+                  <dd>{lote.precioReserva > 0 ? 'Con reserva' : 'Sin reserva'}</dd>
+                </div>
+                <div>
+                  <dt>Apertura</dt>
+                  <dd>{formatearFecha(lote.fechaHoraApertura)}</dd>
+                </div>
+                <div>
+                  <dt>Cierre</dt>
+                  <dd>{formatearFecha(lote.fechaHoraCierre)}</dd>
+                </div>
+              </dl>
+              {lote.precioReserva > 0 && (
+                <p className="lote-ficha__nota">
+                  Si la oferta más alta no alcanza el precio de reserva al cierre, el lote no se vende.
+                </p>
+              )}
             </section>
 
             <HistorialOfertas
               ofertas={ofertas}
               precioSalida={lote.precioSalida}
               usuarioActualId={usuario?.id}
-              onRecargar={cargarDetalleYOfertas}
+              ofertaResaltadaId={ofertaResaltadaId}
+              onRecargar={async () => { await cargarDetalleYOfertas(true); }}
             />
           </div>
 
@@ -177,8 +188,8 @@ export const DetalleLotePage: React.FC = () => {
             <ConsolaOferta
               lote={lote}
               ofertaActual={ofertaMasAlta}
-              totalOfertas={ofertas.length}
-              onOfertaRegistradaExitosamente={handleOfertaExitosa}
+              totalOfertas={ofertasValidas.length}
+              onOfertaRegistradaExitosamente={() => void handleOfertaExitosa()}
             />
           </div>
         </div>

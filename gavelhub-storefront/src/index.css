@@ -4,6 +4,7 @@
   --color-primary-hover: #203550;
   --color-secondary: #b98b3d;
   --color-secondary-light: #e7d4ad;
+  --color-secondary-text: #7f5c1c;
   --color-text-main: #17263a;
   --color-text-muted: #6b7280;
   --color-surface: #fffefa;
@@ -75,6 +76,19 @@ a {
 :focus-visible {
   outline: 3px solid rgba(185, 139, 61, 0.65);
   outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {

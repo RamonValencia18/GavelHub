@@ -60,7 +60,17 @@ export class VentasService {
   }
 
   async listarParaAdmin(): Promise<VentaAdmin[]> {
+    return this.listarConDetalle();
+  }
+
+  // Ventas del participante con monto final y fecha límite de pago
+  async listarDelParticipante(usuarioId: string): Promise<VentaAdmin[]> {
+    return this.listarConDetalle(usuarioId);
+  }
+
+  private async listarConDetalle(usuarioId?: string): Promise<VentaAdmin[]> {
     const ventas = await this.prisma.venta.findMany({
+      where: usuarioId ? { usuarioId } : undefined,
       include: {
         usuario: { select: { id: true, correo: true, bloqueado: true } },
         lote: {

@@ -68,7 +68,7 @@
 }
 
 .auth-form__step-label {
-    font-family: var(--font-mono, "JetBrains Mono", monospace);
+    font-variant-numeric: tabular-nums;
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;

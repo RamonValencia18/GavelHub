@@ -33,7 +33,7 @@ export class VentasController {
 
   @Get('mis-lotes')
   listarMisLotes(@UsuarioActual('sub') usuarioId: string) {
-    return this.servicio.buscarPorUsuario(usuarioId);
+    return this.servicio.listarDelParticipante(usuarioId);
   }
 
   @Get('lote/:loteId')

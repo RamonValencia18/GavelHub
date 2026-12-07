@@ -53,7 +53,7 @@
           <span class="pendiente__numero etiqueta--gris">{{ resumen.pendientes.borradoresSinProgramar }}</span>
           <span><strong>Borradores sin programar</strong><span class="secundario">Fija sus fechas para publicarlos</span></span>
         </a>
-        <a routerLink="/admin/lotes" [queryParams]="{ estado: 'ABIERTO' }" class="pendiente">
+        <a routerLink="/admin/lotes" [queryParams]="{ estado: 'POR_CERRAR' }" class="pendiente">
           <span class="pendiente__numero etiqueta--ambar">{{ resumen.pendientes.lotesPorCerrar }}</span>
           <span><strong>Lotes por cerrar</strong><span class="secundario">Ya pasó su hora de cierre</span></span>
         </a>

@@ -1,25 +1,27 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, RefreshCw, Trophy } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useMisVentas } from '../hooks/useMisVentas';
 import { VentaCard } from '../components/VentaCard';
 import { LoteCard } from '../../lotes/components/LoteCard';
+import { LoteSkeletonGrid } from '../../lotes/pages/ExplorarLotesPage';
 import '../../lotes/css/ExplorarLotesPage.css';
 
 export const MisGanadosPage: React.FC = () => {
-  const navigate = useNavigate();
   const { estaAutenticado } = useAuth();
   const { ventas, cargando, error, recargar } = useMisVentas(estaAutenticado);
 
   return (
     <div className="explorar-lotes-container">
       <header className="catalog-header">
-        <span className="catalog-header__eyebrow">Tu historial de adjudicaciones</span>
-        <h1 className="catalog-header__title">Mis lotes ganados</h1>
-        <p className="catalog-header__subtitle">
-          Las subastas que se adjudicaron a tu cuenta y el estado de su pago.
-        </p>
+        <div>
+          <span className="catalog-header__eyebrow">Tu cuenta</span>
+          <h1 className="catalog-header__title">Mis lotes ganados</h1>
+          <p className="catalog-header__subtitle">
+            Las subastas que ganaste, cuánto pagas y hasta cuándo, y el estado de la entrega.
+          </p>
+        </div>
       </header>
 
       {/* 0. SIN SESIÓN */}
@@ -33,10 +35,7 @@ export const MisGanadosPage: React.FC = () => {
 
       {/* 1. CARGANDO */}
       {estaAutenticado && cargando && (
-        <div className="catalog-state catalog-state--loading">
-          <div className="spinner"></div>
-          <p>Cargando tus lotes ganados...</p>
-        </div>
+        <LoteSkeletonGrid cantidad={3} />
       )}
 
       {/* 2. ERROR */}
@@ -44,7 +43,6 @@ export const MisGanadosPage: React.FC = () => {
         <div className="catalog-state catalog-state--error">
           <div className="catalog-state__icon"><AlertTriangle size={26} /></div>
           <div className="catalog-state__copy">
-            <span className="catalog-state__eyebrow">No se pudo completar la consulta</span>
             <h3>Tus lotes ganados no pudieron cargarse</h3>
             <p>{error}</p>
             <button type="button" className="btn-retry" onClick={() => void recargar()}>
@@ -77,10 +75,9 @@ export const MisGanadosPage: React.FC = () => {
                 key={venta.id}
                 lote={venta.lote}
                 ventaAdjudicada={venta}
-                onVerDetalle={(id) => navigate(`/lotes/${id}`)}
               />
             ) : (
-              <VentaCard key={venta.id} venta={venta} onVerLote={(id) => navigate(`/lotes/${id}`)} />
+              <VentaCard key={venta.id} venta={venta} />
             )
           ))}
         </div>

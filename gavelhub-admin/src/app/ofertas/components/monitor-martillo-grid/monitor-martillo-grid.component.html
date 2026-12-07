@@ -49,7 +49,7 @@
         <app-icono nombre="reloj" />
         <p>
           {{ vencidos === 1 ? 'Un lote ya pasó' : vencidos + ' lotes ya pasaron' }} su hora de cierre.
-          Ciérralos desde <a routerLink="/admin/lotes" [queryParams]="{ estado: 'ABIERTO' }">Lotes</a> para declarar el resultado.
+          Ciérralos desde <a routerLink="/admin/lotes" [queryParams]="{ estado: 'POR_CERRAR' }">Lotes</a> para declarar el resultado.
         </p>
       </div>
     }

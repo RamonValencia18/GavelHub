@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, BadgeCheck, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Eye, EyeOff, Gavel, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useRegistro } from '../hooks/useRegistro';
 import '../css/RegistroPage.css';
@@ -12,7 +12,7 @@ export const RegistroPage: React.FC = () => {
     const [contrasena, setContrasena] = useState('');
     const [confirmarContrasena, setConfirmarContrasena] = useState('');
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
-    const [aceptaTerminos, setAceptaTerminos] = useState(true);
+    const [aceptaTerminos, setAceptaTerminos] = useState(false);
 
     const [errores, setErrores] = useState<{
         nombre?: string;
@@ -34,7 +34,7 @@ export const RegistroPage: React.FC = () => {
         const nuevosErrores: typeof errores = {};
 
         if (!nombre.trim()) {
-            nuevosErrores.nombre = 'Ingresa tu nombre completo como aparece en tu identificación.';
+            nuevosErrores.nombre = 'Escribe tu nombre y apellidos.';
         }
 
         if (!correo.trim()) {
@@ -55,7 +55,7 @@ export const RegistroPage: React.FC = () => {
 
         if (!aceptaTerminos) {
             nuevosErrores.terminos =
-                'Debes aceptar el compromiso de ofertas vinculantes para habilitar tu paleta.';
+                'Para crear tu cuenta necesitas aceptar este compromiso.';
         }
 
         setErrores(nuevosErrores);
@@ -76,40 +76,32 @@ export const RegistroPage: React.FC = () => {
     return (
         <div className="auth-wrapper">
             <div className="auth-split-card">
-                {/* COLUMNA IZQUIERDA: PANEL INSTITUCIONAL */}
+                {/* COLUMNA IZQUIERDA: PANEL DE MARCA */}
                 <aside className="auth-brand-panel">
                     <div>
                         <div className="auth-brand__top">
-                            <div className="auth-brand__logo-box auth-brand__logo-box--dark">GH</div>
+                            <div className="auth-brand__logo-box auth-brand__logo-box--dark"><Gavel size={20} aria-hidden="true" /></div>
                             <div>
-                                <span className="auth-brand__name">GAVELHUB</span>
-                                <span className="auth-brand__sub">CASA DE SUBASTAS DE MÉXICO</span>
+                                <span className="auth-brand__name">GavelHub</span>
+                                <span className="auth-brand__sub">Casa de subastas en línea</span>
                             </div>
                         </div>
 
-                        <div className="auth-brand__pill-badge">
-                            <span className="auth-brand__pill-dot"></span>
-                            <span>Convocatoria Pública Vigente</span>
-                        </div>
-
                         <h1 className="auth-brand__headline">
-                            Únete a la comunidad de subastas más confiable de México.
+                            Crea tu cuenta y empieza a ofertar.
                         </h1>
                         <p className="auth-brand__description">
-                            Participa en pujas en tiempo real por piezas históricas, numismática, alta
-                            relojería y arte de colección.
+                            Con una cuenta de participante puedes ofertar en los lotes abiertos, seguir
+                            los que te interesan y revisar los que ganes.
                         </p>
 
                         <div className="auth-check-list">
                             <div className="auth-check-item">
                                 <div className="auth-check-item__icon"><BadgeCheck size={17} /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Participación anónima garantizada
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Ofertas con un identificador</h3>
                                     <p className="auth-feature-card__text">
-                                        Tu identidad real solo la conoce la casa de subastas; en sala pública
-                                        operas con un identificador de postor anónimo (ej. Postor #8412).
+                                        En el historial público te muestras como postor, no con tu correo.
                                     </p>
                                 </div>
                             </div>
@@ -117,12 +109,9 @@ export const RegistroPage: React.FC = () => {
                             <div className="auth-check-item">
                                 <div className="auth-check-item__icon"><BadgeCheck size={17} /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Lotes verificados por especialistas
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Reglas claras antes de ofertar</h3>
                                     <p className="auth-feature-card__text">
-                                        Inspección física, informe de condición detallado y fotografía macro de
-                                        alta resolución.
+                                        Cada lote muestra su precio de salida, el incremento mínimo y si tiene reserva.
                                     </p>
                                 </div>
                             </div>
@@ -130,35 +119,22 @@ export const RegistroPage: React.FC = () => {
                             <div className="auth-check-item">
                                 <div className="auth-check-item__icon"><BadgeCheck size={17} /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Entregas aseguradas y custodia en bóveda
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Seguimiento de lo que ganas</h3>
                                     <p className="auth-feature-card__text">
-                                        Envío blindado con cobertura total a toda la República Mexicana o
-                                        retiro en sala.
+                                        Consulta el monto, la fecha límite de pago y la entrega de cada lote.
                                     </p>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div className="auth-brand__footer">
-                        <span>[Fideicomiso]</span>
-                        <span>Custodia fiduciaria certificada</span>
                     </div>
                 </aside>
 
                 {/* COLUMNA DERECHA: FORMULARIO DE REGISTRO */}
                 <section className="auth-form-panel">
                     <div>
-                        <div className="auth-form__top-bar">
-                            <span className="auth-form__step-label">PASO ÚNICO DE ACREDITACIÓN</span>
-                            <span className="auth-verified-badge">Paleta Digital #0000</span>
-                        </div>
-
-                        <h2 className="auth-form__title">Registro de participante</h2>
+                        <h2 className="auth-form__title">Crea tu cuenta</h2>
                         <p className="auth-form__subtitle">
-                            Completa tus datos para habilitar tu paleta digital de postor.
+                            Solo te toma un minuto.
                         </p>
                         {errorServidor && (
                             <div className="auth-field-error-box auth-field-error-box--notice">
@@ -178,21 +154,18 @@ export const RegistroPage: React.FC = () => {
                                     >
                                         Nombre completo
                                     </label>
-                                    <span className="auth-field__hint-right">
-                                        Conforme a INE o Pasaporte
-                                    </span>
                                 </div>
                                 <div
                                     className={`auth-input-box auth-input-box--white ${errores.nombre ? 'auth-input-box--error' : ''
                                         }`}
                                 >
-                                    <span className="auth-input-box__icon">ID</span>
+                                    <span className="auth-input-box__icon"><UserRound size={16} /></span>
                                     <input
                                         id="reg-nombre"
                                         type="text"
                                         autoComplete="name"
                                         className="auth-input-box__input"
-                                        placeholder="Nombre y apellidos como en tu identificación oficial"
+                                        placeholder="Nombre y apellidos"
                                         value={nombre}
                                         disabled={cargando}
                                         onChange={(e) => {
@@ -232,7 +205,7 @@ export const RegistroPage: React.FC = () => {
                                         autoCapitalize="none"
                                         spellCheck={false}
                                         className="auth-input-box__input"
-                                        placeholder="carlos.mendoza@arte.mx"
+                                        placeholder="nombre@correo.com"
                                         value={correo}
                                         disabled={cargando}
                                         onChange={(e) => {
@@ -403,9 +376,7 @@ export const RegistroPage: React.FC = () => {
                             {/* Botón de envío */}
                             <button type="submit" className="auth-btn-gold" disabled={cargando}>
                                 <span>
-                                    {cargando
-                                        ? 'Habilitando paleta digital...'
-                                        : 'Crear cuenta y habilitar paleta'}
+                                    {cargando ? 'Creando cuenta...' : 'Crear cuenta'}
                                 </span>
                             </button>
 
@@ -422,11 +393,6 @@ export const RegistroPage: React.FC = () => {
                         </form>
                     </div>
 
-                    <div className="auth-form__bottom">
-                        <div className="auth-security-note">
-                            <span>Cifrado TLS 1.3 de extremo a extremo • Datos protegidos por INAI</span>
-                        </div>
-                    </div>
                 </section>
             </div>
         </div>

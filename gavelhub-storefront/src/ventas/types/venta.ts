@@ -5,7 +5,7 @@ import type { Lote } from '../../lotes/types/lote';
 export interface Venta {
   id: string;
   estadoPago: EstadoPago;
-  
+
   usuarioId: string;
   usuario?: Usuario;
 
@@ -13,9 +13,24 @@ export interface Venta {
   lote?: Lote;
 }
 
-// Lo que arma el portal para pintar "Mis ganados": la venta, su lote y el monto final.
+// Venta con su lote, monto y plazos para Mis ganados
 export interface VentaConDetalle extends Venta {
   monto?: number;
-  plazoPago?: string | Date | null;
-  estadoEntrega?: string | null;
+  fechaLimitePago?: string | Date | null;
+  fechaPago?: string | Date | null;
+  entregado?: boolean;
+  fechaEntrega?: string | Date | null;
+}
+
+// Respuesta de GET /ventas/mis-lotes
+export interface VentaDelParticipante {
+  id: string;
+  estadoPago: EstadoPago;
+  fechaPago: string | null;
+  entregado: boolean;
+  fechaEntrega: string | null;
+  montoFinal: number | null;
+  fechaLimitePago: string | null;
+  lote: { id: string; descripcion: string };
+  usuario: { id: string };
 }

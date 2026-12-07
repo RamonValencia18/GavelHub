@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Clock3, Eye, EyeOff, Gavel, History, LockKeyhole, Mail, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useLogin } from '../hooks/useLogin';
@@ -12,7 +12,6 @@ export const LoginPage: React.FC = () => {
     const [correo, setCorreo] = useState('');
     const [contrasena, setContrasena] = useState('');
     const [mostrarContrasena, setMostrarContrasena] = useState(false);
-    const [mantenerActiva, setMantenerActiva] = useState(false);
 
     const [errores, setErrores] = useState<{ correo?: string; contrasena?: string }>({});
 
@@ -21,13 +20,13 @@ export const LoginPage: React.FC = () => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!correo.trim()) {
-            nuevosErrores.correo = 'Ingresa tu correo electrónico de participante.';
+            nuevosErrores.correo = 'Escribe tu correo electrónico.';
         } else if (!emailRegex.test(correo)) {
-            nuevosErrores.correo = 'Ingresa un formato de correo válido (ejemplo@coleccionista.mx).';
+            nuevosErrores.correo = 'Revisa el formato del correo, por ejemplo nombre@correo.com.';
         }
 
         if (!contrasena) {
-            nuevosErrores.contrasena = 'Debes ingresar tu contraseña para continuar.';
+            nuevosErrores.contrasena = 'Escribe tu contraseña.';
         }
 
         setErrores(nuevosErrores);
@@ -49,92 +48,70 @@ export const LoginPage: React.FC = () => {
     return (
         <div className="auth-wrapper">
             <div className="auth-split-card">
-                {/* COLUMNA IZQUIERDA: PANEL INSTITUCIONAL */}
+                {/* COLUMNA IZQUIERDA: PANEL DE MARCA */}
                 <aside className="auth-brand-panel">
                     <div>
                         <div className="auth-brand__top">
-                            <div className="auth-brand__logo-box">GH</div>
+                            <div className="auth-brand__logo-box"><Gavel size={20} aria-hidden="true" /></div>
                             <div>
-                                <span className="auth-brand__name">GAVELHUB</span>
-                                <span className="auth-brand__sub">SUBASTAS PATRIMONIALES • MÉXICO</span>
+                                <span className="auth-brand__name">GavelHub</span>
+                                <span className="auth-brand__sub">Casa de subastas en línea</span>
                             </div>
                         </div>
 
-                        <span className="auth-brand__kicker">CATÁLOGO OFICIAL &amp; SALA EN LÍNEA</span>
                         <h1 className="auth-brand__headline">
-                            Subastas transparentes para coleccionistas rigurosos.
+                            Oferta con claridad, desde donde estés.
                         </h1>
                         <p className="auth-brand__description">
-                            La transición digital de la casa de subastas más respetada de México, con
-                            registro cronometrado al milisegundo y garantía absoluta de procedencia.
+                            Sigue los lotes que te interesan, ofrece cuando la subasta esté abierta y
+                            consulta el resultado de cada cierre.
                         </p>
 
                         <div className="auth-feature-cards">
                             <div className="auth-feature-card">
-                                <div className="auth-feature-card__icon">01</div>
+                                <div className="auth-feature-card__icon"><History size={16} aria-hidden="true" /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Historial de ofertas 100% auditable y público
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Historial de ofertas visible</h3>
                                     <p className="auth-feature-card__text">
-                                        Todas las pujas quedan registradas con marca temporal del servidor
-                                        central inmutable.
+                                        Cada oferta aparece con su monto y la hora en que llegó.
                                     </p>
                                 </div>
                             </div>
 
                             <div className="auth-feature-card">
-                                <div className="auth-feature-card__icon">02</div>
+                                <div className="auth-feature-card__icon"><Clock3 size={16} aria-hidden="true" /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Garantía de procedencia certificada
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Cierre marcado por el servidor</h3>
                                     <p className="auth-feature-card__text">
-                                        Cada lote cuenta con informe de condición físico y certificación
-                                        pericial.
+                                        La hora de cierre es la misma para todos y no depende de tu reloj.
                                     </p>
                                 </div>
                             </div>
 
                             <div className="auth-feature-card">
-                                <div className="auth-feature-card__icon">03</div>
+                                <div className="auth-feature-card__icon"><Trophy size={16} aria-hidden="true" /></div>
                                 <div>
-                                    <h3 className="auth-feature-card__title">
-                                        Cierre estricto por servidor central
-                                    </h3>
+                                    <h3 className="auth-feature-card__title">Tus lotes ganados en un lugar</h3>
                                     <p className="auth-feature-card__text">
-                                        La hora oficial de cierre la decide el servidor y una oferta posterior
-                                        al cierre no es válida.
+                                        Revisa el monto, la fecha límite de pago y el estado de la entrega.
                                     </p>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div className="auth-brand__footer">
-                        <span>[UTC-6]</span>
-                        <span>
-                            Sincronizado con CENAM • Lunes 16 de noviembre de 2026, 14:32:05
-                        </span>
                     </div>
                 </aside>
 
                 {/* COLUMNA DERECHA: FORMULARIO DE INICIO DE SESIÓN */}
                 <section className="auth-form-panel">
                     <div>
-                        <div className="auth-form__top-bar">
-                            <span className="auth-verified-badge">Acceso Verificado a Subastas</span>
-                        </div>
-
                         <h2 className="auth-form__title">Bienvenido de vuelta</h2>
                         <p className="auth-form__subtitle">
-                            Ingresa a tu cuenta de participante para gestionar tus lotes y posturas en
-                            tiempo real.
+                            Inicia sesión para ofertar y dar seguimiento a tus lotes.
                         </p>
 
                         {avisoSesion && (
                             <div className="auth-field-error-box auth-field-error-box--notice">
-                                <span>[!]</span>
+                                <AlertTriangle size={14} />
                                 <span>{avisoSesion}</span>
                             </div>
                         )}
@@ -170,7 +147,7 @@ export const LoginPage: React.FC = () => {
                                         autoCapitalize="none"
                                         spellCheck={false}
                                         className="auth-input-box__input"
-                                        placeholder="ejemplo@coleccionista.mx"
+                                        placeholder="nombre@correo.com"
                                         value={correo}
                                         disabled={cargando}
                                         onChange={(e) => {
@@ -179,14 +156,10 @@ export const LoginPage: React.FC = () => {
                                         }}
                                     />
                                 </div>
-                                {errores.correo ? (
+                                {errores.correo && (
                                     <div className="auth-field-error-box">
                                         <span><AlertTriangle size={14} /></span>
                                         <span>{errores.correo}</span>
-                                    </div>
-                                ) : (
-                                    <div className="auth-field__helper-mono">
-
                                     </div>
                                 )}
                             </div>
@@ -201,9 +174,6 @@ export const LoginPage: React.FC = () => {
                                     >
                                         Contraseña
                                     </label>
-                                    <span className="auth-field__hint-right auth-field__hint-right--link">
-                                        ¿Olvidaste tu contraseña?
-                                    </span>
                                 </div>
                                 <div
                                     className={`auth-input-box ${errores.contrasena ? 'auth-input-box--error' : ''
@@ -241,20 +211,9 @@ export const LoginPage: React.FC = () => {
                                 )}
                             </div>
 
-                            {/* Checkbox recordar sesión */}
-                            <label className="auth-checkbox-row">
-                                <input
-                                    type="checkbox"
-                                    checked={mantenerActiva}
-                                    disabled={cargando}
-                                    onChange={(e) => setMantenerActiva(e.target.checked)}
-                                />
-                                <span>Mantener activa la consola de postor en este dispositivo</span>
-                            </label>
-
                             {/* Botón Entrar */}
                             <button type="submit" className="auth-btn-gold" disabled={cargando}>
-                                <span>{cargando ? 'Verificando credenciales...' : 'Entrar a mi cuenta'}</span>
+                                <span>{cargando ? 'Entrando...' : 'Iniciar sesión'}</span>
                                 <ArrowRight size={18} aria-hidden="true" />
                             </button>
 
@@ -272,13 +231,6 @@ export const LoginPage: React.FC = () => {
                         </form>
                     </div>
 
-                    <div className="auth-form__bottom">
-
-                        <p className="auth-legal-note">
-                            GavelHub México • Regulado conforme a las normativas de corretaje
-                            <br />y subastas de arte aplicables.
-                        </p>
-                    </div>
                 </section>
             </div>
         </div>

@@ -1,149 +1,168 @@
-<div class="admin-lotes">
-    <!-- Encabezado tipo tarjeta idéntico al Monitor del Martillero -->
-    <header class="header-card">
-        <div class="header-card__info">
-            <div class="header-card__brand">
-                <span class="header-card__icon"><app-icono nombre="mazo" /></span>
-                <h1 class="header-card__title">Control de Lotes y Adjudicaciones</h1>
-            </div>
-            <p class="header-card__subtitle">
-                Supervisión de catálogo, edición de ficha técnica, retiro justificado y cierre oficial con declaración
-                de resultado.
-            </p>
-        </div>
-
-        <div class="header-card__actions">
-            <a routerLink="/admin/monitor" class="btn-cream">Monitor en Vivo</a>
-            <button type="button" class="btn-cream" (click)="cargarLotes()" [disabled]="cargando">
-                {{ cargando ? 'Sincronizando...' : 'Actualizar Listado' }}
-            </button>
-        </div>
-    </header>
-
-    <!-- Banner de confirmación después de cerrar un lote -->
-    <div *ngIf="avisoOperacion" class="alert-success" role="status">
-        <span><strong>Confirmación:</strong> {{ avisoOperacion }}</span>
-        <button type="button" class="btn-close-inline" (click)="avisoOperacion = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
+<div class="pagina">
+  <header class="encabezado">
+    <div>
+      <h1 class="encabezado__titulo">Lotes</h1>
+      <p class="encabezado__texto">Registra, programa y cierra las subastas. Los que necesitan acción aparecen primero.</p>
     </div>
-
-    <!-- Barra de filtros integrada al estilo crema -->
-    <section class="filter-bar" aria-label="Filtros de lotes">
-        <div class="filter-bar__search">
-            <span class="filter-bar__icon"><app-icono nombre="buscar" /></span>
-            <input id="buscar-lote" type="text" [(ngModel)]="busqueda" (ngModelChange)="pagina = 1"
-                placeholder="Buscar lote por descripción o espécimen..." />
-        </div>
-
-        <div class="filter-bar__status">
-            <label for="filtro-estado">ESTADO:</label>
-            <select id="filtro-estado" [(ngModel)]="filtroEstado" (ngModelChange)="pagina = 1">
-                <option value="TODOS">Todos los estados</option>
-                <option value="BORRADOR">Borrador</option>
-                <option value="PUBLICADO">Publicado</option>
-                <option value="ABIERTO">Abierto</option>
-                <option value="CERRADO">Cerrado</option>
-                <option value="RETIRADO">Retirado</option>
-            </select>
-        </div>
-    </section>
-
-    <!-- 1. CARGANDO -->
-    <div *ngIf="cargando" class="state-card">
-        <p>Conectando con el servidor central de inventario...</p>
+    <div class="encabezado__acciones">
+      <button type="button" class="boton boton--borde" (click)="cargarLotes()" [disabled]="cargando">Actualizar</button>
+      <a routerLink="/admin/lotes/agregar" class="boton boton--principal"><app-icono nombre="mas" /> Registrar lote</a>
     </div>
+  </header>
 
-    <!-- 2. ERROR -->
-    <div *ngIf="!cargando && error" class="state-card state-card--error" role="alert">
-        <p><strong><app-icono nombre="alerta" /> Error de conexión:</strong> {{ error }}</p>
-        <button type="button" class="btn-navy btn-inline" (click)="cargarLotes()">Reintentar</button>
+  @if (avisoOperacion) {
+    <div class="aviso aviso--exito" role="status">
+      <app-icono nombre="check" />
+      <span>{{ avisoOperacion }}</span>
+      <button type="button" class="aviso__cerrar" (click)="avisoOperacion = null" aria-label="Cerrar aviso"><app-icono nombre="cerrar" /></button>
     </div>
+  }
 
-    <!-- 3. VACÍA -->
-    <div *ngIf="!cargando && !error && lotesFiltrados.length === 0" class="state-card">
-        <p><app-icono nombre="buscar" /> No se encontraron lotes que coincidan con los criterios seleccionados.</p>
+  <div class="filtros">
+    <label class="buscador">
+      <app-icono nombre="buscar" />
+      <span class="oculto">Buscar lote</span>
+      <input type="search" placeholder="Buscar por descripción o número de lote" [(ngModel)]="busqueda" (ngModelChange)="pagina = 1" name="busqueda" />
+    </label>
+    <div class="chips" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros; track f.valor) {
+        @if (f.valor !== 'POR_CERRAR' || cuenta('POR_CERRAR') > 0) {
+          <button type="button" class="chip" [class.chip--activo]="filtro === f.valor" [class.chip--alerta]="f.valor === 'POR_CERRAR'"
+            [attr.aria-pressed]="filtro === f.valor" (click)="elegirFiltro(f.valor)">
+            {{ f.nombre }} <span class="chip__cuenta">{{ cuenta(f.valor) }}</span>
+          </button>
+        }
+      }
     </div>
+  </div>
 
-    <!-- 4. GRID DE TARJETAS DE LOTES -->
-    <div *ngIf="!cargando && !error && lotesFiltrados.length > 0" class="lotes-grid">
-        <article *ngFor="let lote of paginaActual" class="lote-card">
-            <div class="lote-card__top">
-                <span class="badge" [ngClass]="'badge--' + lote.estado.toLowerCase()">
-                    {{ lote.estado === 'ABIERTO' ? 'EN CURSO' : lote.estado }}
-                </span>
-                <span class="lote-card__id">Lote #{{ lote.id.slice(0, 6) }}</span>
-            </div>
+  <div class="caja">
+    @if (cargando && lotes.length === 0) {
+      <div class="estado-pantalla" role="status"><span class="girando" aria-hidden="true"></span><p>Cargando lotes...</p></div>
+    } @else if (error) {
+      <div class="estado-pantalla estado-pantalla--error" role="alert">
+        <span class="estado-pantalla__icono"><app-icono nombre="alerta" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">No se pudieron cargar los lotes</p>
+        <p>{{ error }}</p>
+        <button type="button" class="boton boton--principal" (click)="cargarLotes()">Reintentar</button>
+      </div>
+    } @else if (lotesFiltrados.length === 0) {
+      <div class="estado-pantalla">
+        <span class="estado-pantalla__icono"><app-icono nombre="mazo" tamano="22" /></span>
+        <p class="estado-pantalla__titulo">{{ lotes.length === 0 ? 'Todavía no hay lotes' : 'Ningún lote coincide' }}</p>
+        <p>{{ lotes.length === 0 ? 'Registra el primero y después programa su subasta.' : 'Prueba con otro filtro o búsqueda.' }}</p>
+        @if (lotes.length === 0) {
+          <a routerLink="/admin/lotes/agregar" class="boton boton--principal"><app-icono nombre="mas" /> Registrar lote</a>
+        }
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Lote</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="numero">Salida</th>
+              <th scope="col" class="numero">Oferta más alta</th>
+              <th scope="col" class="acciones-celda"><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lote of paginaActual; track lote.id) {
+              <tr [class.fila--alerta]="cierreVencido(lote)">
+                <td>
+                  <a class="lote" [routerLink]="['/admin/lotes', lote.id, 'gestionar']">
+                    <span class="lote__foto">
+                      @if (lote.mediaList?.length) {
+                        <img [src]="lote.mediaList![0].url" alt="" loading="lazy" />
+                      } @else {
+                        <app-icono nombre="imagen" />
+                      }
+                    </span>
+                    <span class="lote__texto">
+                      <span class="principal lote__titulo">{{ lote.descripcion }}</span>
+                      <span class="secundario lote__id">#{{ lote.id.slice(0, 6) }}</span>
+                    </span>
+                  </a>
+                </td>
 
-            <h2 class="lote-card__title">{{ lote.descripcion }}</h2>
+                <td class="estado">
+                  <span class="etiqueta" [ngClass]="etiquetaEstado(lote).clase">{{ etiquetaEstado(lote).nombre }}</span>
+                  <span class="secundario estado__detalle" [class.estado__detalle--alerta]="cierreVencido(lote)">
+                    @switch (lote.estado) {
+                      @case ('BORRADOR') { Sin programar }
+                      @case ('PUBLICADO') { Abre en {{ tiempoHasta(lote.fechaHoraApertura) }} }
+                      @case ('ABIERTO') {
+                        @if (cierreVencido(lote)) { Cerró a las {{ lote.fechaHoraCierre | date:'HH:mm' }} del {{ lote.fechaHoraCierre | date:'dd/MM' }} }
+                        @else { Cierra en {{ tiempoHasta(lote.fechaHoraCierre) }} }
+                      }
+                      @case ('CERRADO') { {{ lote.fechaHoraCierre | date:'dd/MM/yyyy' }} }
+                      @case ('RETIRADO') { {{ lote.motivoRetiro || 'Sin motivo registrado' }} }
+                    }
+                  </span>
+                </td>
 
-            <div *ngIf="lote.motivoRetiro" class="motivo-box">
-                <strong><app-icono nombre="alerta" /> Motivo de retiro:</strong> {{ lote.motivoRetiro }}
-            </div>
+                <td class="numero">
+                  {{ lote.precioSalida | currency:'MXN':'symbol-narrow':'1.0-0' }}
+                  <span class="secundario reserva">
+                    {{ lote.precioReserva > 0 ? 'Reserva ' + (lote.precioReserva | currency:'MXN':'symbol-narrow':'1.0-0') : 'Sin reserva' }}
+                  </span>
+                </td>
 
-            <div class="metrics-row">
-                <div class="metric-box">
-                    <span class="metric-box__label">OFERTA MÁS ALTA</span>
-                    <strong class="metric-box__value"
-                        [class.metric-box__value--gold]="obtenerOfertaMayor(lote) !== null"
-                        [class.metric-box__value--muted]="obtenerOfertaMayor(lote) === null">
-                        {{
-                        obtenerOfertaMayor(lote) !== null
-                        ? 'MX$' + (obtenerOfertaMayor(lote) | number:'1.0-0')
-                        : 'Sin ofertas'
-                        }}
-                    </strong>
-                </div>
+                <td class="numero">
+                  @if (ofertaMayor(lote) !== null) {
+                    <span class="principal">{{ ofertaMayor(lote) | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
+                    <span class="secundario ofertas">{{ ofertasValidas(lote).length }} {{ ofertasValidas(lote).length === 1 ? 'oferta' : 'ofertas' }}</span>
+                  } @else {
+                    <span class="secundario">Sin ofertas</span>
+                  }
+                </td>
 
-                <div class="metric-box">
-                    <span class="metric-box__label">RESERVA / PUJAS</span>
-                    <strong class="metric-box__value">
-                        MX${{ lote.precioReserva | number:'1.0-0' }}
-                        <small>({{ contarOfertasActivas(lote) }} pujas)</small>
-                    </strong>
-                </div>
-            </div>
+                <td class="acciones-celda">
+                  <div class="acciones">
+                    @if (lote.estado === 'BORRADOR') {
+                      <a [routerLink]="['/admin/lotes', lote.id, 'programar']" class="boton boton--dorado boton--chico">Programar</a>
+                    } @else if (puedeCerrar(lote)) {
+                      <button type="button" class="boton boton--chico" [ngClass]="cierreVencido(lote) ? 'boton--principal' : 'boton--borde'"
+                        (click)="abrirModalCierre(lote)">Cerrar</button>
+                    } @else if (vendido(lote)) {
+                      <a routerLink="/admin/ventas" class="boton boton--borde boton--chico">Ver venta</a>
+                    } @else {
+                      <span></span>
+                    }
 
-            <div class="lote-card__meta">
-                @if (lote.fechaHoraCierre) {
-                    <span><app-icono nombre="reloj" /> Cierre programado: {{ lote.fechaHoraCierre | date:'dd/MM/yyyy, h:mm a' }}</span>
-                } @else {
-                    <span><app-icono nombre="reloj" /> Subasta sin programar</span>
-                }
-                <span>Salida: MX${{ lote.precioSalida | number:'1.0-0' }}</span>
-            </div>
-
-            <div class="lote-card__divider"></div>
-
-            <div class="lote-card__actions">
-                <a [routerLink]="['/admin/lotes', lote.id, 'gestionar']" class="btn-navy">
-                    <app-icono [nombre]="puedeEditarORetirar(lote) ? 'lapiz' : 'ojo'" />
-                    {{ puedeEditarORetirar(lote) ? 'Editar / Retirar' : 'Ver Ficha del Lote' }}
-                </a>
-
-                @if (puedeProgramar(lote)) {
-                    <a [routerLink]="['/admin/lotes', lote.id, 'programar']" class="btn-gold-outline">
-                        <app-icono nombre="reloj" /> {{ lote.estado === 'BORRADOR' ? 'Programar subasta' : 'Reprogramar' }}
+                    @if (puedeProgramar(lote) && lote.estado === 'PUBLICADO') {
+                      <a [routerLink]="['/admin/lotes', lote.id, 'programar']" class="boton-icono" title="Reprogramar" aria-label="Reprogramar subasta">
+                        <app-icono nombre="reloj" />
+                      </a>
+                    } @else if (tieneHistorial(lote)) {
+                      <a routerLink="/admin/ofertas" [queryParams]="{ lote: lote.id }" class="boton-icono" title="Historial de ofertas" aria-label="Ver historial de ofertas">
+                        <app-icono nombre="historial" />
+                      </a>
+                    } @else {
+                      <span></span>
+                    }
+                    <a [routerLink]="['/admin/lotes', lote.id, 'gestionar']" class="boton-icono"
+                      [title]="puedeEditarORetirar(lote) ? 'Editar o retirar' : 'Ver ficha'"
+                      [attr.aria-label]="puedeEditarORetirar(lote) ? 'Editar o retirar lote' : 'Ver ficha del lote'">
+                      <app-icono [nombre]="puedeEditarORetirar(lote) ? 'lapiz' : 'ojo'" />
                     </a>
-                }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
-                <button *ngIf="puedeCerrar(lote)" type="button" class="btn-gold-outline"
-                    (click)="abrirModalCierre(lote)">
-                    <app-icono nombre="mazo" /> Cerrar y Declarar
-                </button>
-
-                @if (tieneHistorial(lote)) {
-                    <a routerLink="/admin/ofertas" [queryParams]="{ lote: lote.id }" class="btn-gold-outline">
-                        <app-icono nombre="historial" /> Ofertas
-                    </a>
-                }
-            </div>
-        </article>
-    </div>
-
-    @if (!cargando && !error && lotesFiltrados.length > porPagina) {
-        <app-paginador class="paginador-lotes" [total]="lotesFiltrados.length" [pagina]="pagina" [porPagina]="porPagina" (cambiar)="pagina = $event" />
+      @if (lotesFiltrados.length > porPagina) {
+        <app-paginador [total]="lotesFiltrados.length" [pagina]="pagina" [porPagina]="porPagina" (cambiar)="pagina = $event" />
+      }
     }
+  </div>
 
-    <!-- Modal de Cierre y Declaración de Resultado -->
-    <app-lote-cerrar-modal *ngIf="loteParaCerrar" [lote]="loteParaCerrar" (cerrar)="loteParaCerrar = null"
-        (resultadoConfirmado)="alCompletarCierre($event)"></app-lote-cerrar-modal>
+  @if (loteParaCerrar) {
+    <app-lote-cerrar-modal [lote]="loteParaCerrar" (cerrar)="loteParaCerrar = null"
+      (resultadoConfirmado)="alCompletarCierre($event)"></app-lote-cerrar-modal>
+  }
 </div>
