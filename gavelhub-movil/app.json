@@ -22,7 +22,12 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-router",
       "expo-build-properties"
-    ]
+    ],
+    "scheme": "gavelhub",
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
