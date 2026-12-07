@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gavel, LogOut } from 'lucide-react-native';
 import { useLotes } from '@/hooks/useLotes';
+import { useAvisosDeOfertas } from '@/hooks/useAvisosDeOfertas';
+import { alTocarNotificacion } from '@/capacidades/notificaciones';
 import { LoteFila } from '@/componentes/LoteFila';
 import { EstadoPantalla } from '@/componentes/EstadoPantalla';
 import { limpiarSesion } from '@/api/auth.service';
@@ -31,8 +33,11 @@ function ordenar(a: Lote, b: Lote): number {
 export default function LotesScreen() {
     const router = useRouter();
     const { top, bottom } = useSafeAreaInsets();
-    const { lotes, loading, error, recargar } = useLotes();
+    const { lotes, loading, error, recargar } = useLotes(15000);
     const [filtro, setFiltro] = useState<Filtro>('TODOS');
+
+    useAvisosDeOfertas(lotes);
+    useEffect(() => alTocarNotificacion((id) => router.push(`/lote/${id}`)), [router]);
 
     const activos = lotes.filter((l) => l.estado === 'ABIERTO' || l.estado === 'PUBLICADO');
     const visibles = activos.filter((l) => filtro === 'TODOS' || l.estado === filtro).sort(ordenar);

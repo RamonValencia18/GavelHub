@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import cliente, { mensajeDeError, obtenerDatos } from './cliente';
+import { guardarToken } from './sesion';
 
 export interface LoginParams {
   correo: string;
@@ -18,15 +19,7 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
-let tokenActivo: string | null = null;
-
-export function obtenerToken(): string | null {
-  return tokenActivo;
-}
-
-export function limpiarSesion(): void {
-  tokenActivo = null;
-}
+export { obtenerToken, obtenerUsuarioId, limpiarSesion } from './sesion';
 
 export const loginService = async (datos: LoginParams): Promise<LoginResponse> => {
   try {
@@ -49,7 +42,7 @@ export const loginService = async (datos: LoginParams): Promise<LoginResponse> =
       throw new Error('El servidor no devolvió un token válido al iniciar sesión.');
     }
 
-    tokenActivo = tokenExtraido;
+    guardarToken(tokenExtraido);
 
     return {
       token: tokenExtraido,
@@ -74,4 +67,4 @@ export const loginService = async (datos: LoginParams): Promise<LoginResponse> =
       ? error
       : new Error('Ocurrió un error inesperado al intentar iniciar sesión.');
   }
-};
+};

@@ -1,5 +1,5 @@
 import axios, { type AxiosResponse } from 'axios';
-import { obtenerToken } from './auth.service';
+import { obtenerToken } from './sesion';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
@@ -36,4 +36,4 @@ export function mensajeDeError(error: unknown): string {
   return 'Ocurrió un error inesperado. Intenta de nuevo.';
 }
 
-export default api;
+export default api;
