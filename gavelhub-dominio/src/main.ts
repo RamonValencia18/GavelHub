@@ -15,7 +15,7 @@ async function bootstrap() {
 
  const origenesPermitidos = [
     process.env.FRONTEND_URL || 'http://localhost:5173',
-    'http://localhost:4200', 
+    'http://localhost:4200', 'http://localhost:8081'
   ];
 
   app.enableCors({

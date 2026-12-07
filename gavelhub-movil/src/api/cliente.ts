@@ -26,3 +26,5 @@ export function mensajeDeError(error: unknown): string {
   }
   return 'Ocurrió un error inesperado. Intenta de nuevo.';
 }
+
+export default api;
