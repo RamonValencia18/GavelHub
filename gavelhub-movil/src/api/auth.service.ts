@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios';
-import cliente, { mensajeDeError } from './cliente';
+import cliente, { mensajeDeError, obtenerDatos } from './cliente';
 
 export interface LoginParams {
   correo: string;
@@ -18,49 +18,60 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
-/**
- * Inicia sesión contra el backend de NestJS (/auth/login)
- * Mapea la respuesta y captura errores de red o credenciales.
- */
+let tokenActivo: string | null = null;
+
+export function obtenerToken(): string | null {
+  return tokenActivo;
+}
+
+export function limpiarSesion(): void {
+  tokenActivo = null;
+}
+
 export const loginService = async (datos: LoginParams): Promise<LoginResponse> => {
   try {
-    const respuesta = await cliente.post<LoginResponse | { datos: LoginResponse; token?: string }>(
-      '/auth/login',
-      {
-        correo: datos.correo.trim().toLowerCase(),
-        password: datos.contrasena,
-      }
-    );
+    const respuesta = await cliente.post('/auth/login', {
+      correo: datos.correo.trim().toLowerCase(),
+      password: datos.contrasena,
+    });
 
-    const data = respuesta.data;
+    // Desenvuelve { exito, datos } si el backend usa RespuestaUniforme
+    const payload = obtenerDatos<any>(respuesta);
 
-    // Maneja respuestas directas o envueltas en { datos: ... }
-    if ('datos' in data && data.datos) {
-      return {
-        token: data.datos.token || (data as any).token,
-        usuario: data.datos.usuario,
-      };
+    const tokenExtraido =
+      payload?.token ??
+      payload?.access_token ??
+      payload?.accessToken ??
+      (respuesta.data as any)?.token ??
+      null;
+
+    if (!tokenExtraido) {
+      throw new Error('El servidor no devolvió un token válido al iniciar sesión.');
     }
 
-    return data as LoginResponse;
+    tokenActivo = tokenExtraido;
+
+    return {
+      token: tokenExtraido,
+      usuario: payload?.usuario ?? payload?.user,
+    };
   } catch (error: unknown) {
     if (isAxiosError(error)) {
-      // 401 Unauthorized (Credenciales incorrectas)
       if (error.response?.status === 401) {
         throw new Error('Correo o contraseña incorrectos.');
       }
 
-      // 400 Bad Request (Validación de DTO en NestJS)
       if (error.response?.status === 400) {
         const msg = error.response.data?.message;
         const detalle = Array.isArray(msg) ? msg.join(', ') : msg;
         throw new Error(detalle || 'Datos de inicio de sesión inválidos.');
       }
 
-      // Errores 500 o fallos de red/CORS
       throw new Error(mensajeDeError(error));
     }
 
-    throw new Error('Ocurrió un error inesperado al intentar iniciar sesión.');
+    throw error instanceof Error
+      ? error
+      : new Error('Ocurrió un error inesperado al intentar iniciar sesión.');
   }
 };

@@ -1,11 +1,20 @@
 import axios, { type AxiosResponse } from 'axios';
+import { obtenerToken } from './auth.service';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
 export const api = axios.create({
   baseURL: API_URL,
-  timeout: 10000, // si en 10 s no responde, se considera error
+  timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
+});
+
+api.interceptors.request.use((config) => {
+  const token = obtenerToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 interface RespuestaUniforme<T> { exito: boolean; datos: T; timestamp: string; }
