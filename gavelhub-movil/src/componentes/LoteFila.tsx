@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { Lote } from '@/dominio/lote';
 import { formatearMoneda, resumenOfertas, tituloLote } from '@/app/utils/reglasLote';
@@ -11,14 +11,40 @@ export function LoteFila({ lote }: { lote: Lote }) {
 
   return (
     <Link href={{ pathname: '/lote/[id]', params: { id: lote.id } }} asChild>
-      <Pressable style={({ pressed }) => [estilosLoteFile.fila, pressed && { opacity: 0.85 }]}>
-        {foto ? <Image source={{ uri: foto }} style={estilosLoteFile.foto} /> : <View style={estilosLoteFile.foto} />}
+      <Pressable style={({ pressed }) => [estilosLoteFile.fila, pressed && { opacity: 0.9 }]}>
+        <View style={estilosLoteFile.contenedorFoto}>
+          {foto ? (
+            <Image source={{ uri: foto }} style={estilosLoteFile.foto} />
+          ) : (
+            <>
+              <Text style={estilosLoteFile.placeholderIcono}>⚖</Text>
+              <Text style={estilosLoteFile.sinFotoTexto}>Sin fotografía</Text>
+            </>
+          )}
+          <View style={estilosLoteFile.badgeEstado}>
+            <Text style={estilosLoteFile.badgeTexto}>
+              {lote.estado === 'ABIERTO' ? '● En curso' : lote.estado}
+            </Text>
+          </View>
+        </View>
+
         <View style={estilosLoteFile.cuerpo}>
-          <Text style={estilosLoteFile.titulo} numberOfLines={2}>{tituloLote(lote.descripcion)}</Text>
-          <Text style={estilosLoteFile.precio}>
-            {formatearMoneda(ofertaMayor ?? lote.precioSalida)}
-            <Text style={estilosLoteFile.detalle}>  {ofertaMayor !== undefined ? `${totalOfertas} ofertas` : 'precio de salida'}</Text>
+          <Text style={estilosLoteFile.titulo} numberOfLines={2}>
+            {tituloLote(lote.descripcion)}
           </Text>
+
+          <View style={estilosLoteFile.filaPrecio}>
+            <View>
+              <Text style={estilosLoteFile.etiquetaPrecio}>
+                {ofertaMayor !== undefined ? 'Oferta actual' : 'Precio de salida'}
+              </Text>
+              <Text style={estilosLoteFile.precio}>
+                {formatearMoneda(ofertaMayor ?? lote.precioSalida)}
+              </Text>
+            </View>
+            <Text style={estilosLoteFile.detalle}>{totalOfertas} ofertas</Text>
+          </View>
+
           {lote.estado === 'ABIERTO' && <CuentaRegresiva cierre={lote.fechaHoraCierre} />}
         </View>
       </Pressable>
