@@ -1,9 +1,17 @@
-import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { registrarAlExpirar } from '@/api/sesion';
+import { avisar } from '@/componentes/dialogos';
 import { colores } from '@/theme/colores';
 
 export default function RootLayout() {
+    useEffect(() => registrarAlExpirar(() => {
+        router.replace('/');
+        avisar('Sesión expirada', 'Vuelve a iniciar sesión para continuar.');
+    }), []);
+
     return (
         <SafeAreaProvider>
             <StatusBar style="light" />

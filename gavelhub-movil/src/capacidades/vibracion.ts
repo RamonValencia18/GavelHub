@@ -1,11 +1,10 @@
 import * as Haptics from 'expo-haptics';
 
-// Si el aparato no tiene vibración o falla, se ignora para no romper la acción
+// Sin vibración se ignora
 async function seguro(accion: () => Promise<void>) {
     try {
         await accion();
     } catch {
-        // sin vibración disponible
     }
 }
 

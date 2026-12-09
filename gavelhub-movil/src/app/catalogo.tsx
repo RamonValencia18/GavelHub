@@ -6,6 +6,8 @@ import { Gavel, LogOut } from 'lucide-react-native';
 import { useLotes } from '@/hooks/useLotes';
 import { useAvisosDeOfertas } from '@/hooks/useAvisosDeOfertas';
 import { alTocarNotificacion } from '@/capacidades/notificaciones';
+import { usePermisoAvisos } from '@/hooks/usePermisoAvisos';
+import { AvisoPermiso } from '@/componentes/AvisoPermiso';
 import { LoteFila } from '@/componentes/LoteFila';
 import { EstadoPantalla } from '@/componentes/EstadoPantalla';
 import { limpiarSesion } from '@/api/auth.service';
@@ -23,7 +25,7 @@ const FILTROS: { valor: Filtro; texto: string }[] = [
     { valor: 'PUBLICADO', texto: 'Próximos' },
 ];
 
-// En curso primero y por hora de cierre, luego los próximos por hora de apertura
+// En curso por cierre, luego próximos por apertura
 function ordenar(a: Lote, b: Lote): number {
     if (a.estado !== b.estado) return a.estado === 'ABIERTO' ? -1 : 1;
     const fecha = (l: Lote) => new Date(l.estado === 'ABIERTO' ? l.fechaHoraCierre : l.fechaHoraApertura).getTime();
@@ -36,6 +38,7 @@ export default function LotesScreen() {
     const { lotes, loading, error, recargar } = useLotes(15000);
     const [filtro, setFiltro] = useState<Filtro>('TODOS');
 
+    const permiso = usePermisoAvisos();
     useAvisosDeOfertas(lotes);
     useEffect(() => alTocarNotificacion((id) => router.push(`/lote/${id}`)), [router]);
 
@@ -112,6 +115,8 @@ export default function LotesScreen() {
                     );
                 })}
             </View>
+
+            <AvisoPermiso estado={permiso.estado} onAbrirAjustes={permiso.abrirAjustes} />
         </>
     );
 

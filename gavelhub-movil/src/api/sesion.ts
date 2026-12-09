@@ -1,4 +1,4 @@
-// Guarda el token en memoria, separado para que cliente.ts y auth.service.ts no se importen entre sí
+// Separado de cliente.ts para evitar el import circular
 let tokenActivo: string | null = null;
 
 export function guardarToken(token: string): void {
@@ -13,7 +13,20 @@ export function limpiarSesion(): void {
   tokenActivo = null;
 }
 
-// Lee el id del usuario (campo sub) del JWT sin llamar al servidor
+let alExpirar: (() => void) | null = null;
+
+export function registrarAlExpirar(accion: () => void): () => void {
+  alExpirar = accion;
+  return () => { if (alExpirar === accion) alExpirar = null; };
+}
+
+export function expirarSesion(): void {
+  if (!tokenActivo) return;
+  tokenActivo = null;
+  alExpirar?.();
+}
+
+// Lee el id (sub) del JWT
 export function obtenerUsuarioId(): string | null {
   const parte = tokenActivo?.split('.')[1];
   if (!parte) return null;

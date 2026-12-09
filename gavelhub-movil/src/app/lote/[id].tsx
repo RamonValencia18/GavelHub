@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Gavel, ImageOff, Lock, Minus, Plus, Trophy } from 'lucide-react-native';
+import { Gavel, ImageOff, Lock, Minus, Plus, TriangleExclamationPoint, Trophy, X } from 'lucide-react-native';
 import { useLote } from '@/hooks/useLote';
 import { useAhora } from '@/hooks/useAhora';
+import { useAvisoPrimerLugar } from '@/hooks/useAvisoPrimerLugar';
 import { EstadoPantalla } from '@/componentes/EstadoPantalla';
 import { CuentaRegresiva } from '@/componentes/CuentaRegresiva';
 import { realizarOferta } from '@/api/oferta.service';
@@ -19,6 +20,7 @@ export default function DetalleLoteScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { lote, cargando, error, recargar } = useLote(id);
     const ahora = useAhora();
+    const superado = useAvisoPrimerLugar(lote);
     const { bottom } = useSafeAreaInsets();
     const [fotoActiva, setFotoActiva] = useState(0);
     const [montoPuja, setMontoPuja] = useState('');
@@ -160,6 +162,21 @@ export default function DetalleLoteScreen() {
                 {lote.estado === 'ABIERTO' && (
                     <View style={styles.cuenta}>
                         <CuentaRegresiva cierre={lote.fechaHoraCierre} variante="pastilla" />
+                    </View>
+                )}
+
+                {superado.montoSuperado !== null && puedeOfertar && (
+                    <View style={styles.avisoSuperado} accessibilityRole="alert">
+                        <TriangleExclamationPoint size={20} color={colores.rojo} />
+                        <View style={styles.avisoSuperadoTexto}>
+                            <Text style={styles.avisoSuperadoTitulo}>Perdiste el primer lugar</Text>
+                            <Text style={styles.avisoSuperadoMensaje}>
+                                Otro postor ofertó {formatearMoneda(superado.montoSuperado)}. Puedes volver a ofertar abajo.
+                            </Text>
+                        </View>
+                        <Pressable onPress={superado.cerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar aviso">
+                            <X size={18} color={colores.textoSuave} />
+                        </Pressable>
                     </View>
                 )}
 

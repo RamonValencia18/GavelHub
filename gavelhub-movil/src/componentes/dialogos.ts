@@ -1,6 +1,6 @@
 import { Alert, Platform } from 'react-native';
 
-// En web Alert.alert no muestra nada, por eso se usa el diálogo del navegador
+// Alert.alert no funciona en web
 export function avisar(titulo: string, mensaje: string) {
     if (Platform.OS === 'web') {
         window.alert(`${titulo}\n\n${mensaje}`);

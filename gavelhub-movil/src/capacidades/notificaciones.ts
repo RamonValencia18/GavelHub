@@ -6,7 +6,7 @@ const CANAL_OFERTAS = 'ofertas';
 const disponible = Platform.OS !== 'web';
 
 if (disponible) {
-    // Muestra el aviso aunque la app esté abierta
+    // Muestra el aviso con la app abierta
     Notifications.setNotificationHandler({
         handleNotification: async () => ({
             shouldShowBanner: true,
@@ -17,29 +17,46 @@ if (disponible) {
     });
 }
 
-let permitido: boolean | null = null;
+export type EstadoAvisos = 'concedido' | 'negado' | 'no-disponible';
 
-// Crea el canal de Android y pide permiso una sola vez
-export async function prepararNotificaciones(): Promise<boolean> {
-    if (!disponible) return false;
-    if (permitido !== null) return permitido;
+let estado: EstadoAvisos | null = null;
+
+async function crearCanal(): Promise<void> {
+    if (Platform.OS !== 'android') return;
+    await Notifications.setNotificationChannelAsync(CANAL_OFERTAS, {
+        name: 'Nuevas ofertas',
+        description: 'Avisos cuando alguien oferta en una subasta en curso',
+        importance: Notifications.AndroidImportance.HIGH,
+        lightColor: colores.dorado,
+        vibrationPattern: [0, 200, 120, 200],
+    });
+}
+
+// Pide permiso solo la primera vez
+export async function prepararNotificaciones(): Promise<EstadoAvisos> {
+    if (!disponible) return 'no-disponible';
+    if (estado !== null) return estado;
     try {
-        if (Platform.OS === 'android') {
-            // En Android 13 el permiso no se puede pedir sin un canal creado
-            await Notifications.setNotificationChannelAsync(CANAL_OFERTAS, {
-                name: 'Nuevas ofertas',
-                description: 'Avisos cuando alguien oferta en una subasta en curso',
-                importance: Notifications.AndroidImportance.HIGH,
-                lightColor: colores.dorado,
-                vibrationPattern: [0, 200, 120, 200],
-            });
-        }
+        await crearCanal();
         const actual = await Notifications.getPermissionsAsync();
-        permitido = actual.granted || (await Notifications.requestPermissionsAsync()).granted;
+        const concedido = actual.granted || (await Notifications.requestPermissionsAsync()).granted;
+        estado = concedido ? 'concedido' : 'negado';
     } catch {
-        permitido = false;
+        estado = 'no-disponible';
     }
-    return permitido;
+    return estado;
+}
+
+// Relee el permiso sin preguntar
+export async function revisarPermiso(): Promise<EstadoAvisos> {
+    if (!disponible) return 'no-disponible';
+    try {
+        const actual = await Notifications.getPermissionsAsync();
+        estado = actual.granted ? 'concedido' : 'negado';
+    } catch {
+        estado = 'no-disponible';
+    }
+    return estado;
 }
 
 export interface AvisoOferta {
@@ -50,7 +67,7 @@ export interface AvisoOferta {
 }
 
 export async function avisarNuevaOferta(aviso: AvisoOferta): Promise<void> {
-    if (!(await prepararNotificaciones())) return;
+    if ((await prepararNotificaciones()) !== 'concedido') return;
     try {
         await Notifications.scheduleNotificationAsync({
             content: {
@@ -65,11 +82,10 @@ export async function avisarNuevaOferta(aviso: AvisoOferta): Promise<void> {
             trigger: Platform.OS === 'android' ? { channelId: CANAL_OFERTAS } : null,
         });
     } catch {
-        // Si el sistema rechaza el aviso la app sigue normal
+        // Si falla, la app sigue
     }
 }
 
-// Abre el lote cuando el usuario toca la notificación
 export function alTocarNotificacion(abrirLote: (loteId: string) => void): () => void {
     if (!disponible) return () => {};
     const suscripcion = Notifications.addNotificationResponseReceivedListener((respuesta) => {

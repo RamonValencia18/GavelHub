@@ -1,5 +1,5 @@
 import axios, { type AxiosResponse } from 'axios';
-import { obtenerToken } from './sesion';
+import { expirarSesion, obtenerToken } from './sesion';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 
@@ -15,6 +15,15 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+});
+
+// Token vencido o inválido
+api.interceptors.response.use(undefined, (error) => {
+  const esLogin = String(error?.config?.url ?? '').includes('/auth/login');
+  if (axios.isAxiosError(error) && error.response?.status === 401 && !esLogin) {
+    expirarSesion();
+  }
+  return Promise.reject(error);
 });
 
 interface RespuestaUniforme<T> { exito: boolean; datos: T; timestamp: string; }
