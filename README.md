@@ -68,10 +68,10 @@ Swagger: `http://localhost:3000/api`
 ## Credenciales de usuario:
 
 Usuario 4082:
-postor4082@gmail.com
+postor4082@gavelhub.com
 
 Usuario 2904:
-postro2904@gmail.com
+postro2904@gavelhub.com
 
 La contraseñas para ambos es:
 123456789
